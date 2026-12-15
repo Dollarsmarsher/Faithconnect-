@@ -1,0 +1,247 @@
+const express = require("express");
+const multer = require("multer");
+const path = require("path");
+const crypto = require("crypto");
+const mongoose = require("mongoose");
+const cloudinary = require("cloudinary").v2;
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || "254712345678";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "ChangeMeAdmin2026!";
+const MONGODB_URI = process.env.MONGODB_URI;
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+mongoose
+  .connect(MONGODB_URI)
+  .then(() => console.log("Connected to MongoDB"))
+  .catch((err) => console.error("MongoDB connection error:", err));
+
+const memberSchema = new mongoose.Schema({
+  id: { type: String, unique: true, required: true },
+  accessPin: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+  status: { type: String, default: "New" },
+  adminNotes: { type: String, default: "" },
+  profile: {
+    fullName: String,
+    age: String,
+    countryCity: String,
+    hasKids: String,
+    kidsCount: String,
+    hivStatus: String,
+    religion: String,
+    relationshipDesired: String,
+    preferredAgeRange: String,
+    occupation: String,
+    whatsappNumber: String,
+    currentLocation: String,
+    photos: [String],
+  },
+  messages: [
+    {
+      sender: String,
+      text: String,
+      timestamp: { type: Date, default: Date.now },
+    },
+  ],
+  matchSuggestions: [
+    {
+      details: String,
+      timestamp: { type: Date, default: Date.now },
+    },
+  ],
+});
+
+const Member = mongoose.model("Member", memberSchema);
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
+function uploadBufferToCloudinary(buffer) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: "faithconnect_profiles", resource_type: "image" },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result.secure_url);
+      }
+    );
+    stream.end(buffer);
+  });
+}
+
+app.use(express.json());
+app.use(express.static(path.join(__dirname, "public")));
+
+function requireAdmin(req, res, next) {
+  const token = req.headers["x-admin-password"];
+  if (!token || token !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: "Unauthorized: Owner access only." });
+  }
+  next();
+}
+
+app.post("/api/profiles", upload.array("photos", 3), async (req, res) => {
+  try {
+    if (!req.files || req.files.length !== 3) {
+      return res.status(400).json({ error: "Please upload exactly 3 clear photos." });
+    }
+
+    const {
+      fullName,
+      age,
+      countryCity,
+      hasKids,
+      kidsCount,
+      hivStatus,
+      religion,
+      relationshipDesired,
+      preferredAgeRange,
+      occupation,
+      whatsappNumber,
+      currentLocation,
+    } = req.body;
+
+    if (!fullName || !age || !countryCity || !whatsappNumber || !currentLocation) {
+      return res.status(400).json({ error: "Please complete all required fields." });
+    }
+
+    const photoUrls = await Promise.all(
+      req.files.map((file) => uploadBufferToCloudinary(file.buffer))
+    );
+
+    const memberId = "FC-" + crypto.randomBytes(3).toString("hex").toUpperCase();
+    const accessPin = crypto.randomInt(100000, 999999).toString();
+    const kidsSummary = hasKids === "Yes" ? `Yes (${kidsCount || "1+"})` : "No";
+
+    await Member.create({
+      id: memberId,
+      accessPin,
+      profile: {
+        fullName,
+        age,
+        countryCity,
+        hasKids,
+        kidsCount: hasKids === "Yes" ? kidsCount : "0",
+        hivStatus,
+        religion,
+        relationshipDesired,
+        preferredAgeRange,
+        occupation,
+        whatsappNumber,
+        currentLocation,
+        photos: photoUrls,
+      },
+    });
+
+    const waText =
+      `💖 *NEW FAITHCONNECT PROFILE* 💖\n` +
+      `*Member ID:* ${memberId}\n` +
+      `*Full Name:* ${fullName}\n` +
+      `*Age:* ${age}\n` +
+      `*Country & City:* ${countryCity}\n` +
+      `*Kids:* ${kidsSummary}\n` +
+      `*Religion:* ${religion}\n` +
+      `*Relationship Desired:* ${relationshipDesired}\n` +
+      `*Preferred Age Range:* ${preferredAgeRange}\n` +
+      `*Occupation:* ${occupation}\n` +
+      `*Current Location:* ${currentLocation}\n\n` +
+      `Hello Admin, I have submitted my 3 photos and completed my profile on FaithConnect. Kindly review and connect me with a suitable match.`;
+
+    const whatsappRedirectUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(waText)}`;
+
+    res.json({
+      ok: true,
+      memberId,
+      accessPin,
+      whatsappRedirectUrl,
+    });
+  } catch (err) {
+    console.error("Profile submission error:", err);
+    res.status(500).json({ error: "Failed to save profile. Please try again." });
+  }
+});
+
+app.post("/api/member/login", async (req, res) => {
+  try {
+    const { memberId, accessPin } = req.body;
+    const member = await Member.findOne({
+      id: String(memberId).trim().toUpperCase(),
+      accessPin: String(accessPin).trim(),
+    });
+    if (!member) return res.status(401).json({ error: "Invalid Member ID or PIN." });
+
+    res.json({
+      id: member.id,
+      status: member.status,
+      profile: member.profile,
+      messages: member.messages,
+      matchSuggestions: member.matchSuggestions,
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Login error." });
+  }
+});
+
+app.post("/api/member/message", async (req, res) => {
+  try {
+    const { memberId, accessPin, text } = req.body;
+    if (!text || !text.trim()) return res.status(400).json({ error: "Message cannot be empty." });
+
+    const member = await Member.findOne({
+      id: String(memberId).trim().toUpperCase(),
+      accessPin: String(accessPin).trim(),
+    });
+    if (!member) return res.status(401).json({ error: "Unauthorized." });
+
+    member.messages.push({ sender: "member", text: text.trim() });
+    await member.save();
+    res.json({ ok: true, messages: member.messages });
+  } catch (err) {
+    res.status(500).json({ error: "Could not send message." });
+  }
+});
+
+app.get("/api/admin/members", requireAdmin, async (req, res) => {
+  try {
+    const members = await Member.find().sort({ createdAt: -1 });
+    res.json({ members });
+  } catch (err) {
+    res.status(500).json({ error: "Could not load members." });
+  }
+});
+
+app.post("/api/admin/members/:id/update", requireAdmin, async (req, res) => {
+  try {
+    const { status, adminNotes, replyText, matchSuggestion } = req.body;
+    const member = await Member.findOne({ id: req.params.id });
+    if (!member) return res.status(404).json({ error: "Member not found." });
+
+    if (status) member.status = status;
+    if (typeof adminNotes === "string") member.adminNotes = adminNotes;
+    if (replyText && replyText.trim()) {
+      member.messages.push({ sender: "admin", text: replyText.trim() });
+    }
+    if (matchSuggestion && matchSuggestion.trim()) {
+      member.matchSuggestions.push({ details: matchSuggestion.trim() });
+    }
+
+    await member.save();
+    res.json({ ok: true, member });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to update member." });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`FaithConnect running on port ${PORT}`);
+});
