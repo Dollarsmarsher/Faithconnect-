@@ -23,6 +23,72 @@ mongoose
   .then(() => console.log("Connected to MongoDB"))
   .catch((err) => console.error("MongoDB connection error:", err));
 
+const siteContentSchema = new mongoose.Schema({
+  key: { type: String, unique: true, default: "main" },
+  foundingYear: { type: String, default: "2021" },
+  historyText: {
+    type: String,
+    default:
+      "Founded in 2021, FaithConnect began as a dedicated personal matchmaking desk built to help sincere singles move away from random, unverified dating apps and find genuine, marriage-minded partners. Over the years, our confidential review process has grown into a trusted bridge connecting serious applicants across borders with compatible, family-oriented partners who share their values and long-term vision.",
+  },
+  heroBgUrl: {
+    type: String,
+    default:
+      "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1400&q=80",
+  },
+  slides: {
+    type: [
+      {
+        imageUrl: String,
+        caption: String,
+      },
+    ],
+    default: [
+      {
+        imageUrl:
+          "https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=1200&q=80",
+        caption: "Building Genuine Cross-Cultural & Christian Marriages",
+      },
+      {
+        imageUrl:
+          "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=80",
+        caption: "Connecting Sincere Hearts Across America, Europe & Africa",
+      },
+    ],
+  },
+  successStories: {
+    type: [
+      {
+        couple: String,
+        badge: String,
+        story: String,
+      },
+    ],
+    default: [
+      {
+        couple: "Grace M. (Nairobi) & David K. (UK)",
+        badge: "Engaged",
+        story:
+          "Connected after a 2-week compatibility review. Both prioritized Christian faith and family life, meeting in person three months after their initial WhatsApp introduction.",
+      },
+      {
+        couple: "Esther W. (Mombasa) & Michael R. (USA)",
+        badge: "Serious Relationship",
+        story:
+          "Matched based on shared values and age preference. Following guided video calls through our desk, they are planning their formal family introduction.",
+      },
+      {
+        couple: "Mercy N. (Nakuru) & Sarah L. (USA)",
+        badge: "Connected",
+        story:
+          "Introduced after mutual profile approval. Both appreciated having a private, moderated first step before exchanging personal contact details.",
+      },
+    ],
+  },
+});
+
+const SiteContent = mongoose.model("SiteContent", siteContentSchema);
+
 const memberSchema = new mongoose.Schema({
   id: { type: String, unique: true, required: true },
   accessPin: { type: String, required: true },
@@ -89,6 +155,41 @@ function requireAdmin(req, res, next) {
   }
   next();
 }
+
+async function getOrCreateSiteContent() {
+  let doc = await SiteContent.findOne({ key: "main" });
+  if (!doc) {
+    doc = await SiteContent.create({ key: "main" });
+  }
+  return doc;
+}
+
+app.get("/api/site-content", async (req, res) => {
+  try {
+    const content = await getOrCreateSiteContent();
+    res.json(content);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to load site content." });
+  }
+});
+
+app.post("/api/admin/site-content", requireAdmin, async (req, res) => {
+  try {
+    const { foundingYear, historyText, heroBgUrl, slides, successStories } = req.body;
+    const content = await getOrCreateSiteContent();
+
+    if (typeof foundingYear === "string") content.foundingYear = foundingYear.trim();
+    if (typeof historyText === "string") content.historyText = historyText.trim();
+    if (typeof heroBgUrl === "string" && heroBgUrl.trim()) content.heroBgUrl = heroBgUrl.trim();
+    if (Array.isArray(slides)) content.slides = slides;
+    if (Array.isArray(successStories)) content.successStories = successStories;
+
+    await content.save();
+    res.json({ ok: true, content });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to update site content." });
+  }
+});
 
 app.post("/api/profiles", upload.array("photos", 3), async (req, res) => {
   try {
@@ -214,7 +315,8 @@ app.post("/api/member/message", async (req, res) => {
 app.get("/api/admin/members", requireAdmin, async (req, res) => {
   try {
     const members = await Member.find().sort({ createdAt: -1 });
-    res.json({ members });
+    const siteContent = await getOrCreateSiteContent();
+    res.json({ members, siteContent });
   } catch (err) {
     res.status(500).json({ error: "Could not load members." });
   }
