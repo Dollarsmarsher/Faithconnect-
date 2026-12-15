@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaithConnect — Christian Dating & Matchmaking</title>
+  <style>
+    :root {
+      --primary: #7c2d50;
+      --primary-dark: #5c1f3a;
+      --whatsapp: #25d366;
+      --bg: #fdf8fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      background: var(--primary); color: #fff; padding: 1.25rem 1rem;
+      text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 1.6rem; }
+    header p { margin: 0.35rem 0 0; opacity: 0.9; font-size: 0.95rem; }
+    nav {
+      display: flex; justify-content: center; gap: 0.5rem;
+      background: #fff; padding: 0.75rem; border-bottom: 1px solid var(--border);
+    }
+    nav button {
+      border: 1px solid var(--border); background: #fff; padding: 0.5rem 1rem;
+      border-radius: 999px; cursor: pointer; font-weight: 600; color: var(--text);
+    }
+    nav button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .container { max-width: 680px; margin: 1.5rem auto; padding: 0 1rem; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05); border: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.92rem; }
+    input, select, textarea {
+      width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #d1d5db;
+      border-radius: 8px; font-size: 0.95rem;
+    }
+    .btn {
+      display: inline-block; width: 100%; padding: 0.85rem; border: none;
+      border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer;
+      text-align: center; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-wa { background: var(--whatsapp); color: #fff; margin-top: 0.75rem; }
+    .privacy-box {
+      background: #fdf2f8; border-left: 4px solid var(--primary);
+      padding: 0.85rem 1rem; border-radius: 8px; font-size: 0.9rem; margin: 1.25rem 0;
+    }
+    .hidden { display: none; }
+    .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.5rem; }
+    .photo-grid img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }
+    .badge {
+      display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; background: #fce7f3; color: var(--primary);
+    }
+    .msg-bubble { padding: 0.65rem 0.9rem; border-radius: 10px; margin-bottom: 0.5rem; font-size: 0.92rem; }
+    .msg-member { background: #f3f4f6; }
+    .msg-admin { background: #fdf2f8; border: 1px solid #fbcfe8; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>💖 FaithConnect</h1>
+  <p>Christian Matchmaking for Serious &amp; Meaningful Relationships</p>
+</header>
+
+<nav>
+  <button id="tab-form" class="active" onclick="showView('form')">Create Profile</button>
+  <button id="tab-member" onclick="showView('member')">Member Portal</button>
+  <button id="tab-admin" onclick="showView('admin')">Admin Inbox</button>
+</nav>
+
+<div class="container">
+  <div id="view-form">
+    <div id="form-card" class="card">
+      <h2 style="margin-top:0;">💖 Online Dating Connection Form</h2>
+      <p style="color:var(--muted); font-size:0.92rem;">
+        Complete your profile below. Once submitted, your details will be saved securely and directed straight to our WhatsApp matchmaking desk.
+      </p>
+
+      <form id="profileForm">
+        <div class="form-group">
+          <label>🪁 1. Full Name *</label>
+          <input type="text" name="fullName" required placeholder="e.g., Grace Mwangi" />
+        </div>
+
+        <div class="form-group">
+          <label>🪁 2. Age *</label>
+          <input type="number" name="age" min="18" max="99" required placeholder="e.g., 29" />
+        </div>
+
+        <div class="form-group">
+          <label>🪁 3. Country &amp; City *</label>
+          <input type="text" name="countryCity" required placeholder="e.g., Kenya, Nairobi" />
+        </div>
+
+        <div class="form-group">
+          <label>🪁 4. Do You Have Kids? *</label>
+          <select name="hasKids" id="hasKidsSelect" onchange="toggleKidsCount()" required>
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+
+        <div class="form-group hidden" id="kidsCountGroup">
+          <label>If yes, how many?</label>
+          <input type="text" name="kidsCount" placeholder="e.g., 1" />
+        </div>
+
+        <div class="form-group">
+          <label>🪁 5. HIV Status * (Strictly Private — Admin Only)</label>
+          <select name="hivStatus" required>
+            <option value="Negative">Negative</option>
+            <option value="Positive">Positive</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>🪁 6. Religion *</label>
+          <select name="religion" required>
+            <option value="Christian">Christian</option>
+            <option value="Muslim">Muslim</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>🪁 7. Type of Relationship Desired *</label>
+          <select name="relationshipDesired" required>
+            <option value="Marriage">Marriage</option>
+            <option value="Serious">Serious</option>
+            <option value="Casual Dating">Casual Dating</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>🪁 8. Preferred Age Range of White Man *</label>
+          <input type="text" name="preferredAgeRange" required placeholder="e.g., 32 - 48" />
+        </div>
+
+        <div class="form-group">
+          <label>🪁 9. Occupation *</label>
+          <input type="text" name="occupation" required placeholder="e.g., Nurse / Teacher / Entrepreneur" />
+        </div>
+
+        <div class="form-group">
+          <label>🪁 10. WhatsApp Number (with country code) *</label>
+          <input type="tel" name="whatsappNumber" required placeholder="e.g., +254 712 345 678" />
+        </div>
+
+        <div class="form-group">
+          <label>🪁 11. Current Location *</label>
+          <input type="text" name="currentLocation" required placeholder="e.g., Westlands, Nairobi" />
+        </div>
+
+        <div class="form-group">
+          <label>🪁 12. Three Clear Photos * (Select exactly 3 images)</label>
+          <input type="file" name="photos" id="photosInput" accept="image/*" multiple required />
+          <small style="color:var(--muted);">Select 3 clear photos from your gallery.</small>
+        </div>
+
+        <div class="privacy-box">
+          💫 <strong>Your Privacy is Our Top Priority.</strong><br />
+          💌 Once we receive your details, our team will review and connect you with a suitable match as soon as possible.
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary">
+          Submit Profile &amp; Continue to WhatsApp →
+        </button>
+      </form>
+    </div>
+
+    <div id="success-card" class="card hidden">
+      <h2 style="margin-top:0; color:var(--primary);">✅ Profile Saved! Redirecting to WhatsApp...</h2>
+      <p>
+        💌 Once we receive your details, our team will review and connect you with a suitable match as soon as possible.
+      </p>
+      <div class="privacy-box">
+        <strong>Save Your Member Login Details</strong> (to check match suggestions &amp; message admin privately):<br />
+        Member ID: <strong id="savedMemberId"></strong><br />
+        Access PIN: <strong id="savedAccessPin"></strong>
+      </div>
+      <a id="waDirectLink" href="#" target="_blank" class="btn btn-wa">
+        💬 Open WhatsApp &amp; Send Details Now
+      </a>
+    </div>
+  </div>
+
+  <div id="view-member" class="hidden">
+    <div id="member-login-card" class="card">
+      <h2 style="margin-top:0;">Member Portal</h2>
+      <p style="color:var(--muted);">Log in with the Member ID and PIN generated when you created your profile.</p>
+      <div class="form-group">
+        <label>Member ID</label>
+        <input type="text" id="loginMemberId" placeholder="e.g., FC-A1B2C3" />
+      </div>
+      <div class="form-group">
+        <label>Access PIN</label>
+        <input type="password" id="loginAccessPin" placeholder="6-digit PIN" />
+      </div>
+      <button class="btn btn-primary" onclick="memberLogin()">Access My Profile</button>
+    </div>
+
+    <div id="member-dashboard" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;" id="mName"></h2>
+        <span class="badge" id="mStatus"></span>
+      </div>
+      <div class="photo-grid" id="mPhotos"></div>
+
+      <h3>💌 Private Match Suggestions</h3>
+      <div id="mMatches"><p style="color:var(--muted);">No match suggestions yet.</p></div>
+
+      <h3>💬 Private Messages with Matchmaker</h3>
+      <div id="mMessages"></div>
+      <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+        <input type="text" id="memberMsgInput" placeholder="Write a private message to admin..." />
+        <button class="btn btn-primary" style="width:auto; padding:0.65rem 1.25rem;" onclick="sendMemberMsg()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-admin" class="hidden">
+    <div id="admin-login-card" class="card">
+      <h2 style="margin-top:0;">🔒 Owner-Only Admin Inbox</h2>
+      <div class="form-group">
+        <label>Admin Password</label>
+        <input type="password" id="adminPassInput" placeholder="Enter owner password" />
+      </div>
+      <button class="btn btn-primary" onclick="loadAdminInbox()">Unlock Admin Inbox</button>
+    </div>
+
+    <div id="admin-dashboard" class="hidden"></div>
+  </div>
+</div>
+
+<script>
+  function showView(view) {
+    ["form", "member", "admin"].forEach((v) => {
+      document.getElementById(`view-${v}`).classList.toggle("hidden", v !== view);
+      document.getElementById(`tab-${v}`).classList.toggle("active", v === view);
+    });
+  }
+
+  function toggleKidsCount() {
+    const val = document.getElementById("hasKidsSelect").value;
+    document.getElementById("kidsCountGroup").classList.toggle("hidden", val !== "Yes");
+  }
+
+  document.getElementById("profileForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const files = document.getElementById("photosInput").files;
+    if (files.length !== 3) {
+      alert("Please select exactly 3 clear photos before submitting.");
+      return;
+    }
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "Saving Profile...";
+
+    const formData = new FormData(e.target);
+    try {
+      const res = await fetch("/api/profiles", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Submission failed");
+
+      document.getElementById("form-card").classList.add("hidden");
+      document.getElementById("success-card").classList.remove("hidden");
+      document.getElementById("savedMemberId").textContent = data.memberId;
+      document.getElementById("savedAccessPin").textContent = data.accessPin;
+      document.getElementById("waDirectLink").href = data.whatsappRedirectUrl;
+
+      window.location.href = data.whatsappRedirectUrl;
+    } catch (err) {
+      alert(err.message);
+      btn.disabled = false;
+      btn.textContent = "Submit Profile & Continue to WhatsApp →";
+    }
+  });
+
+  let currentMemberAuth = null;
+  async function memberLogin() {
+    const memberId = document.getElementById("loginMemberId").value;
+    const accessPin = document.getElementById("loginAccessPin").value;
+    const res = await fetch("/api/member/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ memberId, accessPin }),
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.error);
+
+    currentMemberAuth = { memberId, accessPin };
+    document.getElementById("member-login-card").classList.add("hidden");
+    document.getElementById("member-dashboard").classList.remove("hidden");
+    renderMemberDashboard(data);
+  }
+
+  function renderMemberDashboard(data) {
+    document.getElementById("mName").textContent = `${data.profile.fullName} (${data.id})`;
+    document.getElementById("mStatus").textContent = data.status;
+    document.getElementById("mPhotos").innerHTML = data.profile.photos
+      .map((src) => `<img src="${src}" alt="Profile photo" />`)
+      .join("");
+    document.getElementById("mMatches").innerHTML = data.matchSuggestions.length
+      ? data.matchSuggestions.map((m) => `<div class="privacy-box">💖 ${m.details}</div>`).join("")
+      : `<p style="color:var(--muted);">No match suggestions yet.</p>`;
+    document.getElementById("mMessages").innerHTML = data.messages
+      .map((m) => `<div class="msg-bubble ${m.sender === "admin" ? "msg-admin" : "msg-member"}"><strong>${m.sender === "admin" ? "Matchmaker" : "You"}:</strong> ${m.text}</div>`)
+      .join("");
+  }
+
+  async function sendMemberMsg() {
+    const input = document.getElementById("memberMsgInput");
+    if (!input.value.trim()) return;
+    const res = await fetch("/api/member/message", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...currentMemberAuth, text: input.value }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      input.value = "";
+      memberLogin();
+    }
+  }
+
+  let adminPassword = "";
+  async function loadAdminInbox() {
+    adminPassword = document.getElementById("adminPassInput").value;
+    const res = await fetch("/api/admin/members", {
+      headers: { "x-admin-password": adminPassword },
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.error);
+
+    document.getElementById("admin-login-card").classList.add("hidden");
+    const dash = document.getElementById("admin-dashboard");
+    dash.classList.remove("hidden");
+
+    dash.innerHTML = data.members.map((m) => {
+      const p = m.profile;
+      const cleanPhone = p.whatsappNumber.replace(/[^0-9]/g, "");
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0;">${p.fullName}, ${p.age} <small style="color:var(--muted);">(${m.id})</small></h3>
+            <span class="badge">${m.status}</span>
+          </div>
+          <p style="font-size:0.9rem; margin:0.5rem 0;">
+            <strong>Location:</strong> ${p.countryCity} (${p.currentLocation})<br/>
+            <strong>Religion:</strong> ${p.religion} | <strong>Goal:</strong> ${p.relationshipDesired}<br/>
+            <strong>Preferred Age:</strong> ${p.preferredAgeRange} | <strong>Occupation:</strong> ${p.occupation}<br/>
+            <strong>Kids:</strong> ${p.hasKids === "Yes" ? `Yes (${p.kidsCount})` : "No"} | 
+            <strong>HIV Status:</strong> <span style="color:#b91c1c; font-weight:700;">${p.hivStatus}</span><br/>
+            <strong>WhatsApp:</strong> <a href="https://wa.me/${cleanPhone}" target="_blank">${p.whatsappNumber} (Chat on WhatsApp)</a>
+          </p>
+          <div class="photo-grid">
+            ${p.photos.map((src) => `<a href="${src}" target="_blank"><img src="${src}" /></a>`).join("")}
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;" />
+          <div class="form-group">
+            <label>Matchmaking Status</label>
+            <select id="status-${m.id}">
+              ${["New", "Reviewing", "Active", "Matched", "On Hold"].map((s) => `<option value="${s}" ${m.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Private Admin Notes</label>
+            <textarea id="notes-${m.id}" rows="2">${m.adminNotes || ""}</textarea>
+          </div>
+          <div class="form-group">
+            <label>Send Private Match Suggestion to Member</label>
+            <input type="text" id="match-${m.id}" placeholder="e.g., Match #1: David, 38, Christian Engineer from UK..." />
+          </div>
+          <div class="form-group">
+            <label>Reply to Member Inbox (${m.messages.length} messages)</label>
+            <input type="text" id="reply-${m.id}" placeholder="Write a reply..." />
+          </div>
+          <button class="btn btn-primary" onclick="updateMember('${m.id}')">Save Updates &amp; Send</button>
+        </div>
+      `;
+    }).join("") || `<div class="card">No profiles submitted yet.</div>`;
+  }
+
+  async function updateMember(id) {
+    const payload = {
+      status: document.getElementById(`status-${id}`).value,
+      adminNotes: document.getElementById(`notes-${id}`).value,
+      matchSuggestion: document.getElementById(`match-${id}`).value,
+      replyText: document.getElementById(`reply-${id}`).value,
+    };
+    const res = await fetch(`/api/admin/members/${id}/update`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-password": adminPassword,
+      },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      alert("Member updated!");
+      loadAdminInbox();
+    }
+  }
+</script>
+</body>
+</html>
