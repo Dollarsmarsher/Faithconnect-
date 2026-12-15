@@ -18,14 +18,28 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
     header {
-      background: var(--primary); color: #fff; padding: 1.25rem 1rem;
-      text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      position: relative;
+      background-color: var(--primary);
+      background-image: linear-gradient(rgba(74, 21, 45, 0.74), rgba(74, 21, 45, 0.82)),
+        url('https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1400&q=80');
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      padding: 2.35rem 1rem;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.16);
     }
-    header h1 { margin: 0; font-size: 1.6rem; }
-    header p { margin: 0.35rem 0 0; opacity: 0.9; font-size: 0.95rem; }
+    header h1 { margin: 0; font-size: 1.85rem; text-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+    header p { margin: 0.45rem 0 0; opacity: 0.95; font-size: 0.98rem; text-shadow: 0 1px 4px rgba(0,0,0,0.35); }
+    .est-pill {
+      display: inline-block; margin-top: 0.65rem; padding: 0.25rem 0.85rem;
+      border-radius: 999px; background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35); font-size: 0.82rem; font-weight: 600;
+    }
     nav {
       display: flex; justify-content: center; gap: 0.5rem;
       background: #fff; padding: 0.75rem; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 10;
     }
     nav button {
       border: 1px solid var(--border); background: #fff; padding: 0.5rem 1rem;
@@ -37,6 +51,57 @@
       background: var(--card); border-radius: 14px; padding: 1.5rem;
       box-shadow: 0 4px 16px rgba(0,0,0,0.05); border: 1px solid var(--border);
       margin-bottom: 1.25rem;
+    }
+    .section-title { margin: 0 0 0.75rem; font-size: 1.2rem; color: var(--primary); }
+
+    /* Slideshow */
+    .slider-wrap {
+      position: relative; border-radius: 14px; overflow: hidden;
+      margin-bottom: 1.25rem; box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      background: #2b101d; height: 260px;
+    }
+    .slide {
+      display: none; width: 100%; height: 100%; position: relative;
+    }
+    .slide.active { display: block; }
+    .slide img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .slide-caption {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.78));
+      color: #fff; padding: 1.5rem 1rem 0.85rem; font-size: 0.95rem; font-weight: 600;
+      text-align: center;
+    }
+    .slider-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(0,0,0,0.45); color: #fff; border: none;
+      width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+      font-size: 1.1rem; font-weight: bold;
+    }
+    .slider-prev { left: 10px; }
+    .slider-next { right: 10px; }
+
+    .coop-grid {
+      display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 0.75rem;
+    }
+    @media (min-width: 600px) {
+      .coop-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .coop-step {
+      background: #fdf8fa; border: 1px solid #f3e8ee; border-radius: 10px;
+      padding: 0.9rem; font-size: 0.88rem;
+    }
+    .coop-step strong { display: block; color: var(--primary); margin-bottom: 0.25rem; }
+    .story-item {
+      border-left: 3px solid var(--primary); background: #fdf8fa;
+      padding: 0.75rem 1rem; border-radius: 0 10px 10px 0; margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .story-item:last-child { margin-bottom: 0; }
+    .story-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700; color: var(--primary); margin-bottom: 0.25rem; gap: 0.5rem;
     }
     .form-group { margin-bottom: 1rem; }
     label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.92rem; }
@@ -62,6 +127,7 @@
     .badge {
       display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px;
       font-size: 0.78rem; font-weight: 700; background: #fce7f3; color: var(--primary);
+      white-space: nowrap;
     }
     .msg-bubble { padding: 0.65rem 0.9rem; border-radius: 10px; margin-bottom: 0.5rem; font-size: 0.92rem; }
     .msg-member { background: #f3f4f6; }
@@ -70,9 +136,10 @@
 </head>
 <body>
 
-<header>
+<header id="heroHeader">
   <h1>💖 FaithConnect</h1>
   <p>Christian Matchmaking for Serious &amp; Meaningful Relationships</p>
+  <div class="est-pill">Trusted Matchmaking Since <span id="heroYear">2021</span></div>
 </header>
 
 <nav>
@@ -83,6 +150,54 @@
 
 <div class="container">
   <div id="view-form">
+
+    <!-- PHOTO SLIDES -->
+    <div class="slider-wrap" id="heroSlider">
+      <div id="slidesContainer"></div>
+      <button type="button" class="slider-btn slider-prev" onclick="moveSlide(-1)">‹</button>
+      <button type="button" class="slider-btn slider-next" onclick="moveSlide(1)">›</button>
+    </div>
+
+    <!-- 1. HISTORY OF FAITHCONNECT -->
+    <div class="card">
+      <h2 class="section-title">🕊️ Our Story &amp; History (Est. <span id="storyYear">2021</span>)</h2>
+      <p id="historyDisplay" style="margin:0; font-size:0.93rem; color:var(--text);">
+        Founded in 2021, FaithConnect began as a dedicated personal matchmaking desk built to help sincere singles move away from random, unverified dating apps and find genuine, marriage-minded partners. Over the years, our confidential review process has grown into a trusted bridge connecting serious applicants across borders with compatible, family-oriented partners who share their values and long-term vision.
+      </p>
+    </div>
+
+    <!-- 2. HOW WE COOPERATE -->
+    <div class="card">
+      <h2 class="section-title">🤝 How We Cooperate With You</h2>
+      <p style="margin:0; font-size:0.9rem; color:var(--muted);">
+        Every profile is handled privately by our matchmaking team—your personal details are never posted publicly.
+      </p>
+      <div class="coop-grid">
+        <div class="coop-step">
+          <strong>1. Private Intake</strong>
+          You submit your profile and 3 clear photos securely through our encrypted form.
+        </div>
+        <div class="coop-step">
+          <strong>2. Personal Review</strong>
+          Our desk reviews your preferences on WhatsApp and screens compatible introductions.
+        </div>
+        <div class="coop-step">
+          <strong>3. Mutual Introduction</strong>
+          When both sides agree, we coordinate a safe, direct introduction and guide your next steps.
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. LAST 3 SUCCESSFUL CONNECTIONS -->
+    <div class="card">
+      <h2 class="section-title">💍 Last 3 Successful Connections</h2>
+      <p style="margin:0 0 0.75rem; font-size:0.88rem; color:var(--muted);">
+        Recent introductions facilitated by our matchmaking desk (names abbreviated for privacy):
+      </p>
+      <div id="successStoriesList"></div>
+    </div>
+
+    <!-- REGISTRATION FORM -->
     <div id="form-card" class="card">
       <h2 style="margin-top:0;">💖 Online Dating Connection Form</h2>
       <p style="color:var(--muted); font-size:0.92rem;">
@@ -145,7 +260,7 @@
         </div>
 
         <div class="form-group">
-          <label>🪁 8. Preferred Age Range of White Man *</label>
+          <label>🪁 8. Preferred Age Range of Partner *</label>
           <input type="text" name="preferredAgeRange" required placeholder="e.g., 32 - 48" />
         </div>
 
@@ -246,6 +361,79 @@
 </div>
 
 <script>
+  let currentSlide = 0;
+  let totalSlides = 0;
+  let slideTimer = null;
+
+  function renderSlides(slides) {
+    const container = document.getElementById("slidesContainer");
+    if (!slides || !slides.length) return;
+    totalSlides = slides.length;
+    container.innerHTML = slides
+      .map(
+        (s, idx) => `
+        <div class="slide ${idx === 0 ? "active" : ""}">
+          <img src="${s.imageUrl}" alt="FaithConnect Couple" />
+          <div class="slide-caption">${s.caption || ""}</div>
+        </div>
+      `
+      )
+      .join("");
+
+    if (slideTimer) clearInterval(slideTimer);
+    slideTimer = setInterval(() => moveSlide(1), 4500);
+  }
+
+  function moveSlide(step) {
+    const slides = document.querySelectorAll(".slide");
+    if (!slides.length) return;
+    slides[currentSlide].classList.remove("active");
+    currentSlide = (currentSlide + step + slides.length) % slides.length;
+    slides[currentSlide].classList.add("active");
+  }
+
+  function renderSuccessStories(stories) {
+    const list = document.getElementById("successStoriesList");
+    list.innerHTML = (stories || [])
+      .map(
+        (item) => `
+        <div class="story-item">
+          <div class="story-meta">
+            <span>${item.couple}</span>
+            <span class="badge">${item.badge}</span>
+          </div>
+          <p style="margin:0;">${item.story}</p>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  async function loadPublicSiteContent() {
+    try {
+      const res = await fetch("/api/site-content");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.foundingYear) {
+        document.getElementById("heroYear").textContent = data.foundingYear;
+        document.getElementById("storyYear").textContent = data.foundingYear;
+      }
+      if (data.historyText) {
+        document.getElementById("historyDisplay").textContent = data.historyText;
+      }
+      if (data.heroBgUrl) {
+        document.getElementById("heroHeader").style.backgroundImage =
+          `linear-gradient(rgba(74, 21, 45, 0.74), rgba(74, 21, 45, 0.82)), url('${data.heroBgUrl}')`;
+      }
+      renderSlides(data.slides);
+      renderSuccessStories(data.successStories);
+    } catch (e) {
+      console.error("Failed loading site content", e);
+    }
+  }
+
+  loadPublicSiteContent();
+
   function showView(view) {
     ["form", "member", "admin"].forEach((v) => {
       document.getElementById(`view-${v}`).classList.toggle("hidden", v !== view);
@@ -330,7 +518,6 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...currentMemberAuth, text: input.value }),
     });
-    const data = await res.json();
     if (res.ok) {
       input.value = "";
       memberLogin();
@@ -350,10 +537,73 @@
     const dash = document.getElementById("admin-dashboard");
     dash.classList.remove("hidden");
 
-    dash.innerHTML = data.members.map((m) => {
-      const p = m.profile;
-      const cleanPhone = p.whatsappNumber.replace(/[^0-9]/g, "");
-      return `
+    const sc = data.siteContent || {};
+    const stories = sc.successStories || [];
+    const slides = sc.slides || [];
+
+    const editorHtml = `
+      <div class="card">
+        <h2 class="section-title">✏️ Edit Homepage Story, Photos &amp; 3 Successful Connections</h2>
+        <div class="form-group">
+          <label>Founding Year</label>
+          <input type="text" id="editFoundingYear" value="${sc.foundingYear || "2021"}" />
+        </div>
+        <div class="form-group">
+          <label>Our Story &amp; History Wording</label>
+          <textarea id="editHistoryText" rows="4">${sc.historyText || ""}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Hero Background Image URL (White Man &amp; Black African Lady)</label>
+          <input type="text" id="editHeroBgUrl" value="${sc.heroBgUrl || ""}" />
+        </div>
+        ${[0, 1]
+          .map(
+            (i) => `
+          <div class="privacy-box">
+            <strong>Slide #${i + 1}</strong>
+            <div class="form-group" style="margin-top:0.5rem;">
+              <label>Image URL</label>
+              <input type="text" id="slideImg-${i}" value="${(slides[i] && slides[i].imageUrl) || ""}" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Caption</label>
+              <input type="text" id="slideCap-${i}" value="${(slides[i] && slides[i].caption) || ""}" />
+            </div>
+          </div>
+        `
+          )
+          .join("")}
+        ${[0, 1, 2]
+          .map(
+            (i) => `
+          <div class="privacy-box">
+            <strong>Successful Connection #${i + 1}</strong>
+            <div class="form-group" style="margin-top:0.5rem;">
+              <label>Couple Names &amp; Cities</label>
+              <input type="text" id="storyCouple-${i}" value="${(stories[i] && stories[i].couple) || ""}" />
+            </div>
+            <div class="form-group">
+              <label>Status Badge (e.g., Engaged / Married / Connected)</label>
+              <input type="text" id="storyBadge-${i}" value="${(stories[i] && stories[i].badge) || ""}" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Connection Story</label>
+              <textarea id="storyText-${i}" rows="2">${(stories[i] && stories[i].story) || ""}</textarea>
+            </div>
+          </div>
+        `
+          )
+          .join("")}
+        <button class="btn btn-primary" onclick="saveSiteContent()">Save Homepage Updates</button>
+      </div>
+    `;
+
+    const membersHtml =
+      data.members
+        .map((m) => {
+          const p = m.profile;
+          const cleanPhone = p.whatsappNumber.replace(/[^0-9]/g, "");
+          return `
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <h3 style="margin:0;">${p.fullName}, ${p.age} <small style="color:var(--muted);">(${m.id})</small></h3>
@@ -392,7 +642,43 @@
           <button class="btn btn-primary" onclick="updateMember('${m.id}')">Save Updates &amp; Send</button>
         </div>
       `;
-    }).join("") || `<div class="card">No profiles submitted yet.</div>`;
+        })
+        .join("") || `<div class="card">No profiles submitted yet.</div>`;
+
+    dash.innerHTML = editorHtml + membersHtml;
+  }
+
+  async function saveSiteContent() {
+    const payload = {
+      foundingYear: document.getElementById("editFoundingYear").value,
+      historyText: document.getElementById("editHistoryText").value,
+      heroBgUrl: document.getElementById("editHeroBgUrl").value,
+      slides: [0, 1].map((i) => ({
+        imageUrl: document.getElementById(`slideImg-${i}`).value,
+        caption: document.getElementById(`slideCap-${i}`).value,
+      })),
+      successStories: [0, 1, 2].map((i) => ({
+        couple: document.getElementById(`storyCouple-${i}`).value,
+        badge: document.getElementById(`storyBadge-${i}`).value,
+        story: document.getElementById(`storyText-${i}`).value,
+      })),
+    };
+
+    const res = await fetch("/api/admin/site-content", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-password": adminPassword,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (res.ok) {
+      alert("Homepage story, slides & 3 successful connections updated!");
+      loadPublicSiteContent();
+    } else {
+      alert("Could not save site content.");
+    }
   }
 
   async function updateMember(id) {
