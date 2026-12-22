@@ -8,6 +8,7 @@
     :root {
       --primary: #7c2d50;
       --primary-dark: #5c1f3a;
+      --messenger: #0084ff;
       --whatsapp: #25d366;
       --bg: #fdf8fa;
       --card: #ffffff;
@@ -17,124 +18,217 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    /* Top bar with hamburger menu */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--primary-dark); color: #fff;
+      padding: 0.7rem 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.2px; cursor: pointer; }
+    .hamburger {
+      background: transparent; border: 1px solid rgba(255,255,255,0.35);
+      color: #fff; border-radius: 8px; padding: 0.35rem 0.65rem;
+      font-size: 1.25rem; cursor: pointer; line-height: 1;
+    }
+    .menu-drawer {
+      position: fixed; top: 52px; right: 0; left: 0; z-index: 29;
+      background: #fff; border-bottom: 2px solid var(--primary);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      display: flex; flex-direction: column;
+    }
+    .menu-drawer button {
+      background: #fff; border: none; border-bottom: 1px solid var(--border);
+      padding: 0.95rem 1.25rem; text-align: left; font-size: 1rem; font-weight: 600;
+      color: var(--text); cursor: pointer;
+    }
+    .menu-drawer button:hover { background: #fdf2f8; color: var(--primary); }
+
     header {
       position: relative;
       background-color: var(--primary);
       background-image: linear-gradient(rgba(74, 21, 45, 0.74), rgba(74, 21, 45, 0.82)),
         url('https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1400&q=80');
-      background-size: cover;
-      background-position: center;
-      color: #fff;
-      padding: 2.35rem 1rem;
-      text-align: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.16);
+      background-size: cover; background-position: center;
+      color: #fff; padding: 2.2rem 1rem; text-align: center;
     }
-    header h1 { margin: 0; font-size: 1.85rem; text-shadow: 0 2px 6px rgba(0,0,0,0.35); }
-    header p { margin: 0.45rem 0 0; opacity: 0.95; font-size: 0.98rem; text-shadow: 0 1px 4px rgba(0,0,0,0.35); }
+    header h1 { margin: 0; font-size: 1.8rem; text-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+    header p { margin: 0.4rem 0 0; opacity: 0.95; font-size: 0.95rem; text-shadow: 0 1px 4px rgba(0,0,0,0.35); }
     .est-pill {
-      display: inline-block; margin-top: 0.65rem; padding: 0.25rem 0.85rem;
+      display: inline-block; margin-top: 0.6rem; padding: 0.25rem 0.85rem;
       border-radius: 999px; background: rgba(255,255,255,0.18);
       border: 1px solid rgba(255,255,255,0.35); font-size: 0.82rem; font-weight: 600;
     }
-    nav {
-      display: flex; justify-content: center; gap: 0.5rem;
-      background: #fff; padding: 0.75rem; border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 10;
-    }
-    nav button {
-      border: 1px solid var(--border); background: #fff; padding: 0.5rem 1rem;
-      border-radius: 999px; cursor: pointer; font-weight: 600; color: var(--text);
-    }
-    nav button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .container { max-width: 680px; margin: 1.5rem auto; padding: 0 1rem; }
-    .card {
-      background: var(--card); border-radius: 14px; padding: 1.5rem;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.05); border: 1px solid var(--border);
-      margin-bottom: 1.25rem;
-    }
-    .section-title { margin: 0 0 0.75rem; font-size: 1.2rem; color: var(--primary); }
 
-    /* Slideshow */
+    .container { max-width: 680px; margin: 1.25rem auto 2.5rem; padding: 0 1rem; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 1.35rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05); border: 1px solid var(--border);
+      margin-bottom: 1.2rem;
+    }
+    .section-title { margin: 0 0 0.7rem; font-size: 1.18rem; color: var(--primary); }
+
     .slider-wrap {
       position: relative; border-radius: 14px; overflow: hidden;
-      margin-bottom: 1.25rem; box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-      background: #2b101d; height: 260px;
+      margin-bottom: 1.2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      background: #2b101d; height: 250px;
     }
-    .slide {
-      display: none; width: 100%; height: 100%; position: relative;
-    }
+    .slide { display: none; width: 100%; height: 100%; position: relative; }
     .slide.active { display: block; }
-    .slide img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
+    .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .slide-caption {
       position: absolute; bottom: 0; left: 0; right: 0;
       background: linear-gradient(transparent, rgba(0,0,0,0.78));
-      color: #fff; padding: 1.5rem 1rem 0.85rem; font-size: 0.95rem; font-weight: 600;
+      color: #fff; padding: 1.4rem 1rem 0.8rem; font-size: 0.92rem; font-weight: 600;
       text-align: center;
     }
     .slider-btn {
       position: absolute; top: 50%; transform: translateY(-50%);
       background: rgba(0,0,0,0.45); color: #fff; border: none;
-      width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
-      font-size: 1.1rem; font-weight: bold;
+      width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1.1rem;
     }
     .slider-prev { left: 10px; }
     .slider-next { right: 10px; }
 
-    .coop-grid {
-      display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 0.75rem;
-    }
-    @media (min-width: 600px) {
-      .coop-grid { grid-template-columns: repeat(3, 1fr); }
-    }
+    .coop-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+    @media (min-width: 600px) { .coop-grid { grid-template-columns: repeat(3, 1fr); } }
     .coop-step {
       background: #fdf8fa; border: 1px solid #f3e8ee; border-radius: 10px;
       padding: 0.9rem; font-size: 0.88rem;
     }
-    .coop-step strong { display: block; color: var(--primary); margin-bottom: 0.25rem; }
+    .coop-step strong { display: block; color: var(--primary); margin-bottom: 0.2rem; }
+
+    /* Success stories with Like & Comment */
     .story-item {
       border-left: 3px solid var(--primary); background: #fdf8fa;
-      padding: 0.75rem 1rem; border-radius: 0 10px 10px 0; margin-bottom: 0.75rem;
-      font-size: 0.9rem;
+      padding: 0.85rem 1rem; border-radius: 0 10px 10px 0; margin-bottom: 0.9rem;
+      font-size: 0.92rem;
     }
-    .story-item:last-child { margin-bottom: 0; }
     .story-meta {
       display: flex; justify-content: space-between; align-items: center;
       font-weight: 700; color: var(--primary); margin-bottom: 0.25rem; gap: 0.5rem;
     }
+    .story-actions {
+      display: flex; gap: 0.6rem; margin-top: 0.65rem; padding-top: 0.55rem;
+      border-top: 1px solid #f1dfe7;
+    }
+    .story-action-btn {
+      background: #fff; border: 1px solid #e5d2dc; color: var(--text);
+      padding: 0.38rem 0.8rem; border-radius: 999px; font-size: 0.84rem;
+      font-weight: 600; cursor: pointer;
+    }
+    .story-action-btn.liked { background: #fce7f3; border-color: var(--primary); color: var(--primary); }
+    .comments-box {
+      margin-top: 0.65rem; background: #fff; border: 1px solid #f1dfe7;
+      border-radius: 10px; padding: 0.65rem;
+    }
+    .comment-row {
+      font-size: 0.84rem; padding: 0.35rem 0; border-bottom: 1px solid #f3f4f6;
+    }
+    .comment-row:last-of-type { border-bottom: none; }
+
     .form-group { margin-bottom: 1rem; }
-    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.92rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.9rem; }
     input, select, textarea {
       width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #d1d5db;
       border-radius: 8px; font-size: 0.95rem;
     }
     .btn {
-      display: inline-block; width: 100%; padding: 0.85rem; border: none;
+      display: inline-block; width: 100%; padding: 0.88rem; border: none;
       border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer;
       text-align: center; text-decoration: none;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
+    .btn-messenger { background: var(--messenger); color: #fff; }
     .btn-wa { background: var(--whatsapp); color: #fff; margin-top: 0.75rem; }
+    .btn-outline {
+      background: #fff; color: var(--primary); border: 1px solid var(--primary);
+      padding: 0.5rem 0.8rem; font-size: 0.85rem; border-radius: 8px; cursor: pointer;
+      font-weight: 600; text-decoration: none; display: inline-block; text-align: center;
+    }
+    .access-box {
+      background: #f9fafb; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.85rem; margin: 0.75rem 0; font-size: 0.9rem;
+    }
+    .access-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
     .privacy-box {
       background: #fdf2f8; border-left: 4px solid var(--primary);
-      padding: 0.85rem 1rem; border-radius: 8px; font-size: 0.9rem; margin: 1.25rem 0;
+      padding: 0.85rem 1rem; border-radius: 8px; font-size: 0.9rem; margin: 1.1rem 0;
     }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.5rem; }
-    .photo-grid img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }
+    .photo-item { text-align: center; }
+    .photo-item img { width: 100%; height: 115px; object-fit: cover; border-radius: 8px; display: block; }
+    .download-link {
+      display: inline-block; margin-top: 0.3rem; font-size: 0.76rem; font-weight: 700;
+      color: var(--primary); text-decoration: none; padding: 0.22rem 0.5rem;
+      border: 1px solid var(--primary); border-radius: 6px; background: #fff;
+    }
     .badge {
       display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; background: #fce7f3; color: var(--primary);
+      font-size: 0.76rem; font-weight: 700; background: #fce7f3; color: var(--primary);
       white-space: nowrap;
     }
-    .msg-bubble { padding: 0.65rem 0.9rem; border-radius: 10px; margin-bottom: 0.5rem; font-size: 0.92rem; }
-    .msg-member { background: #f3f4f6; }
-    .msg-admin { background: #fdf2f8; border: 1px solid #fbcfe8; }
+
+    /* Messenger-style Chat Modal */
+    .chat-modal {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 600px) { .chat-modal { align-items: center; } }
+    .chat-window {
+      width: 100%; max-width: 440px; height: 82vh; max-height: 620px;
+      background: #fff; border-radius: 16px 16px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    }
+    @media (min-width: 600px) { .chat-window { border-radius: 16px; } }
+    .chat-header {
+      background: var(--messenger); color: #fff; padding: 0.85rem 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 700;
+    }
+    .chat-close {
+      background: rgba(255,255,255,0.22); border: none; color: #fff;
+      width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 1.1rem;
+    }
+    .chat-body {
+      flex: 1; padding: 0.9rem; overflow-y: auto; background: #f0f2f5;
+      display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .bubble {
+      max-width: 78%; padding: 0.55rem 0.85rem; border-radius: 18px;
+      font-size: 0.92rem; line-height: 1.35; word-wrap: break-word;
+    }
+    .bubble-me { align-self: flex-end; background: var(--messenger); color: #fff; border-bottom-right-radius: 4px; }
+    .bubble-them { align-self: flex-start; background: #e4e6eb; color: #050505; border-bottom-left-radius: 4px; }
+    .bubble-time { font-size: 0.68rem; opacity: 0.72; margin-top: 0.2rem; display: block; text-align: right; }
+    .chat-footer {
+      display: flex; gap: 0.5rem; padding: 0.65rem 0.75rem;
+      border-top: 1px solid var(--border); background: #fff;
+    }
+    .chat-footer input { border-radius: 999px; background: #f0f2f5; border: none; padding: 0.65rem 1rem; }
+    .chat-send-btn {
+      background: var(--messenger); color: #fff; border: none; border-radius: 999px;
+      padding: 0 1.1rem; font-weight: 700; cursor: pointer;
+    }
   </style>
 </head>
 <body>
+
+<!-- TOP BAR WITH THREE-LINE MENU (Admin is intentionally hidden) -->
+<div class="topbar">
+  <div class="brand" onclick="navigateTo('dashboard')">💖 FaithConnect</div>
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">☰</button>
+</div>
+<div id="menuDrawer" class="menu-drawer hidden">
+  <button onclick="navigateTo('dashboard')">🏠 Dashboard</button>
+  <button onclick="navigateTo('member')">🔑 Member Portal</button>
+  <button onclick="navigateTo('contact')">📞 Contact Us</button>
+</div>
 
 <header id="heroHeader">
   <h1>💖 FaithConnect</h1>
@@ -142,31 +236,23 @@
   <div class="est-pill">Trusted Matchmaking Since <span id="heroYear">2021</span></div>
 </header>
 
-<nav>
-  <button id="tab-form" class="active" onclick="showView('form')">Create Profile</button>
-  <button id="tab-member" onclick="showView('member')">Member Portal</button>
-  <button id="tab-admin" onclick="showView('admin')">Admin Inbox</button>
-</nav>
-
 <div class="container">
-  <div id="view-form">
 
-    <!-- PHOTO SLIDES -->
+  <!-- VIEW 1: DASHBOARD (Story, Slides, Cooperation, 3 Connections + Continue Button) -->
+  <div id="view-dashboard">
     <div class="slider-wrap" id="heroSlider">
       <div id="slidesContainer"></div>
       <button type="button" class="slider-btn slider-prev" onclick="moveSlide(-1)">‹</button>
       <button type="button" class="slider-btn slider-next" onclick="moveSlide(1)">›</button>
     </div>
 
-    <!-- 1. HISTORY OF FAITHCONNECT -->
     <div class="card">
       <h2 class="section-title">🕊️ Our Story &amp; History (Est. <span id="storyYear">2021</span>)</h2>
-      <p id="historyDisplay" style="margin:0; font-size:0.93rem; color:var(--text);">
+      <p id="historyDisplay" style="margin:0; font-size:0.93rem;">
         Founded in 2021, FaithConnect began as a dedicated personal matchmaking desk built to help sincere singles move away from random, unverified dating apps and find genuine, marriage-minded partners. Over the years, our confidential review process has grown into a trusted bridge connecting serious applicants across borders with compatible, family-oriented partners who share their values and long-term vision.
       </p>
     </div>
 
-    <!-- 2. HOW WE COOPERATE -->
     <div class="card">
       <h2 class="section-title">🤝 How We Cooperate With You</h2>
       <p style="margin:0; font-size:0.9rem; color:var(--muted);">
@@ -175,33 +261,47 @@
       <div class="coop-grid">
         <div class="coop-step">
           <strong>1. Private Intake</strong>
-          You submit your profile and 3 clear photos securely through our encrypted form.
+          You submit your profile and 3 clear photos securely through our form.
         </div>
         <div class="coop-step">
           <strong>2. Personal Review</strong>
-          Our desk reviews your preferences on WhatsApp and screens compatible introductions.
+          Our desk reviews your preferences and screens compatible introductions.
         </div>
         <div class="coop-step">
           <strong>3. Mutual Introduction</strong>
-          When both sides agree, we coordinate a safe, direct introduction and guide your next steps.
+          When both sides agree, we coordinate a safe, direct introduction.
         </div>
       </div>
     </div>
 
-    <!-- 3. LAST 3 SUCCESSFUL CONNECTIONS -->
     <div class="card">
       <h2 class="section-title">💍 Last 3 Successful Connections</h2>
       <p style="margin:0 0 0.75rem; font-size:0.88rem; color:var(--muted);">
-        Recent introductions facilitated by our matchmaking desk (names abbreviated for privacy):
+        Like or leave a comment on recent introductions facilitated by our matchmaking desk:
       </p>
       <div id="successStoriesList"></div>
     </div>
 
-    <!-- REGISTRATION FORM -->
+    <div class="card" style="text-align:center;">
+      <p style="margin:0 0 0.85rem; font-size:0.95rem; font-weight:600; color:var(--primary);">
+        Ready to find your serious, God-fearing partner?
+      </p>
+      <button class="btn btn-primary" onclick="navigateTo('form')">
+        Continue to Create Profile →
+      </button>
+    </div>
+  </div>
+
+  <!-- VIEW 2: PROFILE DETAILS FORM -->
+  <div id="view-form" class="hidden">
+    <button type="button" class="btn-outline" style="margin-bottom:0.85rem;" onclick="navigateTo('dashboard')">
+      ← Back to Our Story &amp; Connections
+    </button>
+
     <div id="form-card" class="card">
       <h2 style="margin-top:0;">💖 Online Dating Connection Form</h2>
       <p style="color:var(--muted); font-size:0.92rem;">
-        Complete your profile below. Once submitted, your details will be saved securely and directed straight to our WhatsApp matchmaking desk.
+        Complete your profile below. Once submitted, your details are saved securely and directed straight to our WhatsApp matchmaking desk.
       </p>
 
       <form id="profileForm">
@@ -209,17 +309,14 @@
           <label>🪁 1. Full Name *</label>
           <input type="text" name="fullName" required placeholder="e.g., Grace Mwangi" />
         </div>
-
         <div class="form-group">
           <label>🪁 2. Age *</label>
           <input type="number" name="age" min="18" max="99" required placeholder="e.g., 29" />
         </div>
-
         <div class="form-group">
           <label>🪁 3. Country &amp; City *</label>
           <input type="text" name="countryCity" required placeholder="e.g., Kenya, Nairobi" />
         </div>
-
         <div class="form-group">
           <label>🪁 4. Do You Have Kids? *</label>
           <select name="hasKids" id="hasKidsSelect" onchange="toggleKidsCount()" required>
@@ -227,12 +324,10 @@
             <option value="Yes">Yes</option>
           </select>
         </div>
-
         <div class="form-group hidden" id="kidsCountGroup">
           <label>If yes, how many?</label>
           <input type="text" name="kidsCount" placeholder="e.g., 1" />
         </div>
-
         <div class="form-group">
           <label>🪁 5. HIV Status * (Strictly Private — Admin Only)</label>
           <select name="hivStatus" required>
@@ -240,7 +335,6 @@
             <option value="Positive">Positive</option>
           </select>
         </div>
-
         <div class="form-group">
           <label>🪁 6. Religion *</label>
           <select name="religion" required>
@@ -249,7 +343,6 @@
             <option value="Other">Other</option>
           </select>
         </div>
-
         <div class="form-group">
           <label>🪁 7. Type of Relationship Desired *</label>
           <select name="relationshipDesired" required>
@@ -258,38 +351,31 @@
             <option value="Casual Dating">Casual Dating</option>
           </select>
         </div>
-
         <div class="form-group">
           <label>🪁 8. Preferred Age Range of Partner *</label>
           <input type="text" name="preferredAgeRange" required placeholder="e.g., 32 - 48" />
         </div>
-
         <div class="form-group">
           <label>🪁 9. Occupation *</label>
           <input type="text" name="occupation" required placeholder="e.g., Nurse / Teacher / Entrepreneur" />
         </div>
-
         <div class="form-group">
           <label>🪁 10. WhatsApp Number (with country code) *</label>
           <input type="tel" name="whatsappNumber" required placeholder="e.g., +254 712 345 678" />
         </div>
-
         <div class="form-group">
           <label>🪁 11. Current Location *</label>
           <input type="text" name="currentLocation" required placeholder="e.g., Westlands, Nairobi" />
         </div>
-
         <div class="form-group">
           <label>🪁 12. Three Clear Photos * (Select exactly 3 images)</label>
           <input type="file" name="photos" id="photosInput" accept="image/*" multiple required />
           <small style="color:var(--muted);">Select 3 clear photos from your gallery.</small>
         </div>
-
         <div class="privacy-box">
           💫 <strong>Your Privacy is Our Top Priority.</strong><br />
           💌 Once we receive your details, our team will review and connect you with a suitable match as soon as possible.
         </div>
-
         <button type="submit" id="submitBtn" class="btn btn-primary">
           Submit Profile &amp; Continue to WhatsApp →
         </button>
@@ -298,11 +384,8 @@
 
     <div id="success-card" class="card hidden">
       <h2 style="margin-top:0; color:var(--primary);">✅ Profile Saved! Redirecting to WhatsApp...</h2>
-      <p>
-        💌 Once we receive your details, our team will review and connect you with a suitable match as soon as possible.
-      </p>
       <div class="privacy-box">
-        <strong>Save Your Member Login Details</strong> (to check match suggestions &amp; message admin privately):<br />
+        <strong>Save Your Member Login Details</strong> (to check matches &amp; chat with admin privately):<br />
         Member ID: <strong id="savedMemberId"></strong><br />
         Access PIN: <strong id="savedAccessPin"></strong>
       </div>
@@ -312,6 +395,7 @@
     </div>
   </div>
 
+  <!-- VIEW 3: MEMBER PORTAL -->
   <div id="view-member" class="hidden">
     <div id="member-login-card" class="card">
       <h2 style="margin-top:0;">Member Portal</h2>
@@ -325,6 +409,11 @@
         <input type="password" id="loginAccessPin" placeholder="6-digit PIN" />
       </div>
       <button class="btn btn-primary" onclick="memberLogin()">Access My Profile</button>
+      <div style="text-align:center; margin-top:0.85rem;">
+        <a id="forgotLoginLink" href="#" target="_blank" class="btn-outline" style="width:100%;">
+          Lost your Member ID or PIN? Request Reset on WhatsApp
+        </a>
+      </div>
     </div>
 
     <div id="member-dashboard" class="card hidden">
@@ -332,20 +421,31 @@
         <h2 style="margin:0;" id="mName"></h2>
         <span class="badge" id="mStatus"></span>
       </div>
-      <div class="photo-grid" id="mPhotos"></div>
+      <div class="photo-grid" id="mPhotos" style="margin:0.85rem 0;"></div>
+
+      <button class="btn btn-messenger" onclick="openMemberChat()">
+        💬 Chat with FaithConnect Admin
+      </button>
 
       <h3>💌 Private Match Suggestions</h3>
       <div id="mMatches"><p style="color:var(--muted);">No match suggestions yet.</p></div>
-
-      <h3>💬 Private Messages with Matchmaker</h3>
-      <div id="mMessages"></div>
-      <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
-        <input type="text" id="memberMsgInput" placeholder="Write a private message to admin..." />
-        <button class="btn btn-primary" style="width:auto; padding:0.65rem 1.25rem;" onclick="sendMemberMsg()">Send</button>
-      </div>
     </div>
   </div>
 
+  <!-- VIEW 4: CONTACT US -->
+  <div id="view-contact" class="hidden">
+    <div class="card">
+      <h2 class="section-title">📞 Contact FaithConnect</h2>
+      <p style="font-size:0.95rem;">
+        Have questions about how our matchmaking works, or need help recovering your Member ID / PIN? Reach our matchmaking desk directly on WhatsApp.
+      </p>
+      <a id="contactWaBtn" href="#" target="_blank" class="btn btn-wa">
+        💬 Message Us on WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <!-- VIEW 5: HIDDEN OWNER-ONLY ADMIN PORTAL (Open via ?admin=1 or #admin) -->
   <div id="view-admin" class="hidden">
     <div id="admin-login-card" class="card">
       <h2 style="margin-top:0;">🔒 Owner-Only Admin Inbox</h2>
@@ -355,20 +455,56 @@
       </div>
       <button class="btn btn-primary" onclick="loadAdminInbox()">Unlock Admin Inbox</button>
     </div>
-
     <div id="admin-dashboard" class="hidden"></div>
+  </div>
+</div>
+
+<!-- MESSENGER-STYLE CHAT MODAL -->
+<div id="chatModal" class="chat-modal hidden">
+  <div class="chat-window">
+    <div class="chat-header">
+      <span id="chatTitle">💬 Chat</span>
+      <button class="chat-close" onclick="closeChat()">×</button>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-footer">
+      <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
+      <button class="chat-send-btn" onclick="sendChatMessage()">Send</button>
+    </div>
   </div>
 </div>
 
 <script>
   let currentSlide = 0;
-  let totalSlides = 0;
   let slideTimer = null;
+  let siteData = null;
+  let adminWhatsappGlobal = "";
+
+  function toggleMenu() {
+    document.getElementById("menuDrawer").classList.toggle("hidden");
+  }
+
+  function navigateTo(view) {
+    document.getElementById("menuDrawer").classList.add("hidden");
+    ["dashboard", "form", "member", "contact", "admin"].forEach((v) => {
+      document.getElementById(`view-${v}`).classList.toggle("hidden", v !== view);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Open hidden admin portal only when URL has ?admin=1 or #admin
+  if (window.location.search.includes("admin=1") || window.location.hash === "#admin") {
+    navigateTo("admin");
+  }
+
+  function cloudinaryDownloadUrl(url) {
+    if (!url || !url.includes("/upload/")) return url;
+    return url.replace("/upload/", "/upload/fl_attachment/");
+  }
 
   function renderSlides(slides) {
     const container = document.getElementById("slidesContainer");
     if (!slides || !slides.length) return;
-    totalSlides = slides.length;
     container.innerHTML = slides
       .map(
         (s, idx) => `
@@ -379,7 +515,6 @@
       `
       )
       .join("");
-
     if (slideTimer) clearInterval(slideTimer);
     slideTimer = setInterval(() => moveSlide(1), 4500);
   }
@@ -392,21 +527,98 @@
     slides[currentSlide].classList.add("active");
   }
 
+  function isStoryLiked(idx) {
+    return localStorage.getItem(`fc_liked_${idx}`) === "1";
+  }
+
   function renderSuccessStories(stories) {
     const list = document.getElementById("successStoriesList");
     list.innerHTML = (stories || [])
-      .map(
-        (item) => `
+      .map((item, idx) => {
+        const liked = isStoryLiked(idx);
+        const comments = item.comments || [];
+        return `
         <div class="story-item">
           <div class="story-meta">
             <span>${item.couple}</span>
             <span class="badge">${item.badge}</span>
           </div>
           <p style="margin:0;">${item.story}</p>
+          <div class="story-actions">
+            <button type="button" class="story-action-btn ${liked ? "liked" : ""}" onclick="toggleStoryLike(${idx})">
+              ${liked ? "❤️ Liked" : "🤍 Like"} (<span id="likes-count-${idx}">${item.likes || 0}</span>)
+            </button>
+            <button type="button" class="story-action-btn" onclick="toggleComments(${idx})">
+              💬 Comments (${comments.length})
+            </button>
+          </div>
+          <div class="comments-box hidden" id="comments-box-${idx}">
+            <div id="comments-list-${idx}">
+              ${
+                comments.length
+                  ? comments
+                      .map((c) => `<div class="comment-row"><strong>${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}</div>`)
+                      .join("")
+                  : `<div class="comment-row" style="color:var(--muted);">No comments yet. Be the first!</div>`
+              }
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.4rem; margin-top:0.55rem;">
+              <input type="text" id="comment-author-${idx}" placeholder="Your name (optional)" style="padding:0.45rem 0.65rem; font-size:0.85rem;" />
+              <div style="display:flex; gap:0.4rem;">
+                <input type="text" id="comment-text-${idx}" placeholder="Write a comment..." style="padding:0.45rem 0.65rem; font-size:0.85rem;" />
+                <button type="button" class="btn-outline" onclick="postComment(${idx})">Post</button>
+              </div>
+            </div>
+          </div>
         </div>
-      `
-      )
+      `;
+      })
       .join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  async function toggleStoryLike(idx) {
+    const liked = isStoryLiked(idx);
+    const action = liked ? "unlike" : "like";
+    const res = await fetch(`/api/stories/${idx}/like`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      localStorage.setItem(`fc_liked_${idx}`, liked ? "0" : "1");
+      if (siteData && siteData.successStories[idx]) {
+        siteData.successStories[idx].likes = data.likes;
+      }
+      renderSuccessStories(siteData.successStories);
+    }
+  }
+
+  function toggleComments(idx) {
+    document.getElementById(`comments-box-${idx}`).classList.toggle("hidden");
+  }
+
+  async function postComment(idx) {
+    const author = document.getElementById(`comment-author-${idx}`).value;
+    const textEl = document.getElementById(`comment-text-${idx}`);
+    if (!textEl.value.trim()) return;
+    const res = await fetch(`/api/stories/${idx}/comment`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ author, text: textEl.value }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (siteData && siteData.successStories[idx]) {
+        siteData.successStories[idx].comments = data.comments;
+      }
+      renderSuccessStories(siteData.successStories);
+      document.getElementById(`comments-box-${idx}`).classList.remove("hidden");
+    }
   }
 
   async function loadPublicSiteContent() {
@@ -414,6 +626,7 @@
       const res = await fetch("/api/site-content");
       if (!res.ok) return;
       const data = await res.json();
+      siteData = data;
       if (data.foundingYear) {
         document.getElementById("heroYear").textContent = data.foundingYear;
         document.getElementById("storyYear").textContent = data.foundingYear;
@@ -425,6 +638,14 @@
         document.getElementById("heroHeader").style.backgroundImage =
           `linear-gradient(rgba(74, 21, 45, 0.74), rgba(74, 21, 45, 0.82)), url('${data.heroBgUrl}')`;
       }
+      if (data.adminWhatsapp) {
+        adminWhatsappGlobal = data.adminWhatsapp;
+        const forgotMsg = encodeURIComponent(
+          "Hello FaithConnect Admin, I lost my Member ID or Access PIN. Please help me recover my Member Portal login."
+        );
+        document.getElementById("forgotLoginLink").href = `https://wa.me/${data.adminWhatsapp}?text=${forgotMsg}`;
+        document.getElementById("contactWaBtn").href = `https://wa.me/${data.adminWhatsapp}?text=${encodeURIComponent("Hello FaithConnect, I would like to inquire about matchmaking.")}`;
+      }
       renderSlides(data.slides);
       renderSuccessStories(data.successStories);
     } catch (e) {
@@ -433,13 +654,6 @@
   }
 
   loadPublicSiteContent();
-
-  function showView(view) {
-    ["form", "member", "admin"].forEach((v) => {
-      document.getElementById(`view-${v}`).classList.toggle("hidden", v !== view);
-      document.getElementById(`tab-${v}`).classList.toggle("active", v === view);
-    });
-  }
 
   function toggleKidsCount() {
     const val = document.getElementById("hasKidsSelect").value;
@@ -469,7 +683,6 @@
       document.getElementById("savedMemberId").textContent = data.memberId;
       document.getElementById("savedAccessPin").textContent = data.accessPin;
       document.getElementById("waDirectLink").href = data.whatsappRedirectUrl;
-
       window.location.href = data.whatsappRedirectUrl;
     } catch (err) {
       alert(err.message);
@@ -478,7 +691,12 @@
     }
   });
 
+  // Member Portal & Messenger Chat
   let currentMemberAuth = null;
+  let currentMemberData = null;
+  let chatMode = null; // "member" | "admin"
+  let chatTargetMemberId = null;
+
   async function memberLogin() {
     const memberId = document.getElementById("loginMemberId").value;
     const accessPin = document.getElementById("loginAccessPin").value;
@@ -491,40 +709,95 @@
     if (!res.ok) return alert(data.error);
 
     currentMemberAuth = { memberId, accessPin };
+    currentMemberData = data;
     document.getElementById("member-login-card").classList.add("hidden");
     document.getElementById("member-dashboard").classList.remove("hidden");
-    renderMemberDashboard(data);
-  }
-
-  function renderMemberDashboard(data) {
     document.getElementById("mName").textContent = `${data.profile.fullName} (${data.id})`;
     document.getElementById("mStatus").textContent = data.status;
     document.getElementById("mPhotos").innerHTML = data.profile.photos
-      .map((src) => `<img src="${src}" alt="Profile photo" />`)
+      .map((src) => `<div class="photo-item"><img src="${src}" alt="Profile photo" /></div>`)
       .join("");
     document.getElementById("mMatches").innerHTML = data.matchSuggestions.length
-      ? data.matchSuggestions.map((m) => `<div class="privacy-box">💖 ${m.details}</div>`).join("")
+      ? data.matchSuggestions.map((m) => `<div class="privacy-box">💖 ${escapeHtml(m.details)}</div>`).join("")
       : `<p style="color:var(--muted);">No match suggestions yet.</p>`;
-    document.getElementById("mMessages").innerHTML = data.messages
-      .map((m) => `<div class="msg-bubble ${m.sender === "admin" ? "msg-admin" : "msg-member"}"><strong>${m.sender === "admin" ? "Matchmaker" : "You"}:</strong> ${m.text}</div>`)
-      .join("");
   }
 
-  async function sendMemberMsg() {
-    const input = document.getElementById("memberMsgInput");
-    if (!input.value.trim()) return;
-    const res = await fetch("/api/member/message", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...currentMemberAuth, text: input.value }),
-    });
-    if (res.ok) {
-      input.value = "";
-      memberLogin();
+  function renderChatBubbles(messages, myRole) {
+    const body = document.getElementById("chatBody");
+    body.innerHTML = (messages || []).length
+      ? messages
+          .map((m) => {
+            const isMe = m.sender === myRole;
+            const time = m.timestamp ? new Date(m.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+            return `<div class="bubble ${isMe ? "bubble-me" : "bubble-them"}">${escapeHtml(m.text)}<span class="bubble-time">${time}</span></div>`;
+          })
+          .join("")
+      : `<div style="text-align:center; color:#65676b; margin-top:1.5rem; font-size:0.9rem;">No messages yet. Say hello! 👋</div>`;
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function openMemberChat() {
+    if (!currentMemberData) return;
+    chatMode = "member";
+    document.getElementById("chatTitle").textContent = "💬 FaithConnect Admin";
+    renderChatBubbles(currentMemberData.messages, "member");
+    document.getElementById("chatModal").classList.remove("hidden");
+  }
+
+  function openAdminChat(memberId) {
+    const m = allMembers.find((x) => x.id === memberId);
+    if (!m) return;
+    chatMode = "admin";
+    chatTargetMemberId = memberId;
+    document.getElementById("chatTitle").textContent = `💬 ${m.profile.fullName}`;
+    renderChatBubbles(m.messages, "admin");
+    document.getElementById("chatModal").classList.remove("hidden");
+  }
+
+  function closeChat() {
+    document.getElementById("chatModal").classList.add("hidden");
+  }
+
+  async function sendChatMessage() {
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+
+    if (chatMode === "member") {
+      const res = await fetch("/api/member/message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...currentMemberAuth, text }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        currentMemberData.messages = data.messages;
+        renderChatBubbles(data.messages, "member");
+      }
+    } else if (chatMode === "admin" && chatTargetMemberId) {
+      const res = await fetch(`/api/admin/members/${chatTargetMemberId}/update`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-password": adminPassword,
+        },
+        body: JSON.stringify({ replyText: text }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const m = allMembers.find((x) => x.id === chatTargetMemberId);
+        if (m) m.messages = data.messages;
+        renderChatBubbles(data.messages, "admin");
+        renderMembersList();
+      }
     }
   }
 
+  // Hidden Admin Inbox
   let adminPassword = "";
+  let allMembers = [];
+
   async function loadAdminInbox() {
     adminPassword = document.getElementById("adminPassInput").value;
     const res = await fetch("/api/admin/members", {
@@ -533,6 +806,7 @@
     const data = await res.json();
     if (!res.ok) return alert(data.error);
 
+    allMembers = data.members || [];
     document.getElementById("admin-login-card").classList.add("hidden");
     const dash = document.getElementById("admin-dashboard");
     dash.classList.remove("hidden");
@@ -553,7 +827,7 @@
           <textarea id="editHistoryText" rows="4">${sc.historyText || ""}</textarea>
         </div>
         <div class="form-group">
-          <label>Hero Background Image URL (White Man &amp; Black African Lady)</label>
+          <label>Hero Background Image URL</label>
           <input type="text" id="editHeroBgUrl" value="${sc.heroBgUrl || ""}" />
         </div>
         ${[0, 1]
@@ -583,7 +857,7 @@
               <input type="text" id="storyCouple-${i}" value="${(stories[i] && stories[i].couple) || ""}" />
             </div>
             <div class="form-group">
-              <label>Status Badge (e.g., Engaged / Married / Connected)</label>
+              <label>Status Badge</label>
               <input type="text" id="storyBadge-${i}" value="${(stories[i] && stories[i].badge) || ""}" />
             </div>
             <div class="form-group" style="margin-bottom:0;">
@@ -598,28 +872,78 @@
       </div>
     `;
 
-    const membersHtml =
-      data.members
+    const searchHtml = `
+      <div class="card">
+        <h2 class="section-title">🔎 Search Members (Find Lost ID / PIN)</h2>
+        <input type="text" id="memberSearchInput" placeholder="Search by name, phone number, city, or Member ID..." oninput="renderMembersList()" />
+      </div>
+      <div id="adminMembersList"></div>
+    `;
+
+    dash.innerHTML = editorHtml + searchHtml;
+    renderMembersList();
+  }
+
+  function renderMembersList() {
+    const q = (document.getElementById("memberSearchInput").value || "").trim().toLowerCase();
+    const filtered = allMembers.filter((m) => {
+      const p = m.profile || {};
+      return !q || `${m.id} ${p.fullName} ${p.whatsappNumber} ${p.countryCity}`.toLowerCase().includes(q);
+    });
+
+    const listEl = document.getElementById("adminMembersList");
+    listEl.innerHTML =
+      filtered
         .map((m) => {
           const p = m.profile;
-          const cleanPhone = p.whatsappNumber.replace(/[^0-9]/g, "");
+          const cleanPhone = (p.whatsappNumber || "").replace(/[^0-9]/g, "");
+          const recoveryText = encodeURIComponent(
+            `Hello ${p.fullName},\n\nHere are your FaithConnect Member Portal login details:\nMember ID: ${m.id}\nAccess PIN: ${m.accessPin}\n\nPlease keep these safe and log in under Member Portal.`
+          );
           return `
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <h3 style="margin:0;">${p.fullName}, ${p.age} <small style="color:var(--muted);">(${m.id})</small></h3>
             <span class="badge">${m.status}</span>
           </div>
+
+          <div class="access-box">
+            <strong>🔑 Portal Access Credentials:</strong><br/>
+            Member ID: <strong>${m.id}</strong> &nbsp;|&nbsp;
+            Access PIN: <strong>${m.accessPin}</strong>
+            <div class="access-actions">
+              <button type="button" class="btn-outline" onclick="resetMemberPin('${m.id}')">🔄 Reset PIN</button>
+              <a class="btn-outline" href="https://wa.me/${cleanPhone}?text=${recoveryText}" target="_blank">
+                📲 Send Login on WhatsApp
+              </a>
+              <button type="button" class="btn-outline" style="background:var(--messenger); color:#fff; border-color:var(--messenger);" onclick="openAdminChat('${m.id}')">
+                💬 Chat (${(m.messages || []).length})
+              </button>
+            </div>
+          </div>
+
           <p style="font-size:0.9rem; margin:0.5rem 0;">
             <strong>Location:</strong> ${p.countryCity} (${p.currentLocation})<br/>
             <strong>Religion:</strong> ${p.religion} | <strong>Goal:</strong> ${p.relationshipDesired}<br/>
             <strong>Preferred Age:</strong> ${p.preferredAgeRange} | <strong>Occupation:</strong> ${p.occupation}<br/>
-            <strong>Kids:</strong> ${p.hasKids === "Yes" ? `Yes (${p.kidsCount})` : "No"} | 
+            <strong>Kids:</strong> ${p.hasKids === "Yes" ? `Yes (${p.kidsCount})` : "No"} |
             <strong>HIV Status:</strong> <span style="color:#b91c1c; font-weight:700;">${p.hivStatus}</span><br/>
-            <strong>WhatsApp:</strong> <a href="https://wa.me/${cleanPhone}" target="_blank">${p.whatsappNumber} (Chat on WhatsApp)</a>
+            <strong>WhatsApp:</strong> <a href="https://wa.me/${cleanPhone}" target="_blank">${p.whatsappNumber}</a>
           </p>
+
           <div class="photo-grid">
-            ${p.photos.map((src) => `<a href="${src}" target="_blank"><img src="${src}" /></a>`).join("")}
+            ${(p.photos || [])
+              .map(
+                (src, i) => `
+              <div class="photo-item">
+                <a href="${src}" target="_blank"><img src="${src}" /></a>
+                <a class="download-link" href="${cloudinaryDownloadUrl(src)}" download="${m.id}_photo_${i + 1}.jpg">⬇ Download</a>
+              </div>
+            `
+              )
+              .join("")}
           </div>
+
           <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;" />
           <div class="form-group">
             <label>Matchmaking Status</label>
@@ -635,17 +959,26 @@
             <label>Send Private Match Suggestion to Member</label>
             <input type="text" id="match-${m.id}" placeholder="e.g., Match #1: David, 38, Christian Engineer from UK..." />
           </div>
-          <div class="form-group">
-            <label>Reply to Member Inbox (${m.messages.length} messages)</label>
-            <input type="text" id="reply-${m.id}" placeholder="Write a reply..." />
-          </div>
-          <button class="btn btn-primary" onclick="updateMember('${m.id}')">Save Updates &amp; Send</button>
+          <button class="btn btn-primary" onclick="updateMember('${m.id}')">Save Member Updates</button>
         </div>
       `;
         })
-        .join("") || `<div class="card">No profiles submitted yet.</div>`;
+        .join("") || `<div class="card">No matching profiles found.</div>`;
+  }
 
-    dash.innerHTML = editorHtml + membersHtml;
+  async function resetMemberPin(id) {
+    if (!confirm(`Generate a new 6-digit Access PIN for ${id}?`)) return;
+    const res = await fetch(`/api/admin/members/${id}/reset-pin`, {
+      method: "POST",
+      headers: { "x-admin-password": adminPassword },
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.error || "Failed to reset PIN.");
+
+    const member = allMembers.find((m) => m.id === id);
+    if (member) member.accessPin = data.accessPin;
+    renderMembersList();
+    alert(`New PIN generated for ${id}: ${data.accessPin}`);
   }
 
   async function saveSiteContent() {
@@ -674,7 +1007,7 @@
     });
 
     if (res.ok) {
-      alert("Homepage story, slides & 3 successful connections updated!");
+      alert("Homepage updated!");
       loadPublicSiteContent();
     } else {
       alert("Could not save site content.");
@@ -686,7 +1019,6 @@
       status: document.getElementById(`status-${id}`).value,
       adminNotes: document.getElementById(`notes-${id}`).value,
       matchSuggestion: document.getElementById(`match-${id}`).value,
-      replyText: document.getElementById(`reply-${id}`).value,
     };
     const res = await fetch(`/api/admin/members/${id}/update`, {
       method: "POST",
