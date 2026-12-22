@@ -68,6 +68,7 @@ const siteContentSchema = new mongoose.Schema({
         couple: String,
         badge: String,
         story: String,
+        imageUrl: { type: String, default: "" },
         likes: { type: Number, default: 0 },
         comments: { type: [commentSchema], default: [] },
       },
@@ -78,6 +79,7 @@ const siteContentSchema = new mongoose.Schema({
         badge: "Engaged",
         story:
           "Connected after a 2-week compatibility review. Both prioritized Christian faith and family life, meeting in person three months after their initial WhatsApp introduction.",
+        imageUrl: "",
         likes: 12,
         comments: [],
       },
@@ -86,6 +88,7 @@ const siteContentSchema = new mongoose.Schema({
         badge: "Serious Relationship",
         story:
           "Matched based on shared values and age preference. Following guided video calls through our desk, they are planning their formal family introduction.",
+        imageUrl: "",
         likes: 9,
         comments: [],
       },
@@ -94,6 +97,7 @@ const siteContentSchema = new mongoose.Schema({
         badge: "Connected",
         story:
           "Introduced after mutual profile approval. Both appreciated having a private, moderated first step before exchanging personal contact details.",
+        imageUrl: "",
         likes: 7,
         comments: [],
       },
@@ -127,7 +131,8 @@ const memberSchema = new mongoose.Schema({
   messages: [
     {
       sender: String,
-      text: String,
+      text: { type: String, default: "" },
+      imageUrl: { type: String, default: "" },
       timestamp: { type: Date, default: Date.now },
     },
   ],
@@ -146,10 +151,10 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 },
 });
 
-function uploadBufferToCloudinary(buffer) {
+function uploadBufferToCloudinary(buffer, folder = "faithconnect_profiles") {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder: "faithconnect_profiles", resource_type: "image" },
+      { folder, resource_type: "image" },
       (error, result) => {
         if (error) return reject(error);
         resolve(result.secure_url);
@@ -198,7 +203,7 @@ app.get("/api/site-content", async (req, res) => {
 app.post("/api/stories/:index/like", async (req, res) => {
   try {
     const idx = parseInt(req.params.index, 10);
-    const { action } = req.body; // "like" or "unlike"
+    const { action } = req.body;
     const content = await getOrCreateSiteContent();
     if (!content.successStories[idx]) {
       return res.status(404).json({ error: "Story not found." });
@@ -236,6 +241,32 @@ app.post("/api/stories/:index/comment", async (req, res) => {
   }
 });
 
+// Admin: Upload a photo for one of the 3 success stories
+app.post(
+  "/api/admin/stories/:index/photo",
+  requireAdmin,
+  upload.single("photo"),
+  async (req, res) => {
+    try {
+      const idx = parseInt(req.params.index, 10);
+      if (!req.file) return res.status(400).json({ error: "Please select a photo." });
+      const content = await getOrCreateSiteContent();
+      if (!content.successStories[idx]) {
+        return res.status(404).json({ error: "Story not found." });
+      }
+      const imageUrl = await uploadBufferToCloudinary(
+        req.file.buffer,
+        "faithconnect_stories"
+      );
+      content.successStories[idx].imageUrl = imageUrl;
+      await content.save();
+      res.json({ ok: true, imageUrl });
+    } catch (err) {
+      res.status(500).json({ error: "Failed to upload story photo." });
+    }
+  }
+);
+
 app.post("/api/admin/site-content", requireAdmin, async (req, res) => {
   try {
     const { foundingYear, historyText, heroBgUrl, slides, successStories } = req.body;
@@ -250,6 +281,10 @@ app.post("/api/admin/site-content", requireAdmin, async (req, res) => {
         couple: s.couple,
         badge: s.badge,
         story: s.story,
+        imageUrl:
+          s.imageUrl !== undefined
+            ? s.imageUrl
+            : (content.successStories[i] && content.successStories[i].imageUrl) || "",
         likes: (content.successStories[i] && content.successStories[i].likes) || 0,
         comments: (content.successStories[i] && content.successStories[i].comments) || [],
       }));
@@ -288,7 +323,7 @@ app.post("/api/profiles", upload.array("photos", 3), async (req, res) => {
     }
 
     const photoUrls = await Promise.all(
-      req.files.map((file) => uploadBufferToCloudinary(file.buffer))
+      req.files.map((file) => uploadBufferToCloudinary(file.buffer, "faithconnect_profiles"))
     );
 
     const memberId = "FC-" + crypto.randomBytes(3).toString("hex").toUpperCase();
@@ -364,6 +399,7 @@ app.post("/api/member/login", async (req, res) => {
   }
 });
 
+// Member sends text message
 app.post("/api/member/message", async (req, res) => {
   try {
     const { memberId, accessPin, text } = req.body;
@@ -383,6 +419,31 @@ app.post("/api/member/message", async (req, res) => {
   }
 });
 
+// Member sends photo in chat
+app.post("/api/member/message-photo", upload.single("photo"), async (req, res) => {
+  try {
+    const { memberId, accessPin, text } = req.body;
+    if (!req.file) return res.status(400).json({ error: "No photo selected." });
+
+    const member = await Member.findOne({
+      id: String(memberId).trim().toUpperCase(),
+      accessPin: String(accessPin).trim(),
+    });
+    if (!member) return res.status(401).json({ error: "Unauthorized." });
+
+    const imageUrl = await uploadBufferToCloudinary(req.file.buffer, "faithconnect_chat");
+    member.messages.push({
+      sender: "member",
+      text: (text || "").trim(),
+      imageUrl,
+    });
+    await member.save();
+    res.json({ ok: true, messages: member.messages });
+  } catch (err) {
+    res.status(500).json({ error: "Could not send photo." });
+  }
+});
+
 app.get("/api/admin/members", requireAdmin, async (req, res) => {
   try {
     const members = await Member.find().sort({ createdAt: -1 });
@@ -392,6 +453,31 @@ app.get("/api/admin/members", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Could not load members." });
   }
 });
+
+// Admin sends photo in chat
+app.post(
+  "/api/admin/members/:id/message-photo",
+  requireAdmin,
+  upload.single("photo"),
+  async (req, res) => {
+    try {
+      if (!req.file) return res.status(400).json({ error: "No photo selected." });
+      const member = await Member.findOne({ id: req.params.id });
+      if (!member) return res.status(404).json({ error: "Member not found." });
+
+      const imageUrl = await uploadBufferToCloudinary(req.file.buffer, "faithconnect_chat");
+      member.messages.push({
+        sender: "admin",
+        text: (req.body.text || "").trim(),
+        imageUrl,
+      });
+      await member.save();
+      res.json({ ok: true, messages: member.messages });
+    } catch (err) {
+      res.status(500).json({ error: "Could not send photo." });
+    }
+  }
+);
 
 app.post("/api/admin/members/:id/reset-pin", requireAdmin, async (req, res) => {
   try {
