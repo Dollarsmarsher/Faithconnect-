@@ -78,7 +78,7 @@ const siteContentSchema = new mongoose.Schema({
         couple: "Grace M. (Nairobi) & David K. (UK)",
         badge: "Engaged",
         story:
-          "Connected after a 2-week compatibility review. Both prioritized Christian faith and family life, meeting in person three months after their initial WhatsApp introduction.",
+          "Connected after a 2-week compatibility review. Both prioritized Christian faith and family life, meeting in person three months after their initial introduction.",
         imageUrl: "",
         likes: 12,
         comments: [],
@@ -199,7 +199,6 @@ app.get("/api/site-content", async (req, res) => {
   }
 });
 
-// Like / Unlike a success story
 app.post("/api/stories/:index/like", async (req, res) => {
   try {
     const idx = parseInt(req.params.index, 10);
@@ -218,7 +217,6 @@ app.post("/api/stories/:index/like", async (req, res) => {
   }
 });
 
-// Add a comment to a success story
 app.post("/api/stories/:index/comment", async (req, res) => {
   try {
     const idx = parseInt(req.params.index, 10);
@@ -241,7 +239,6 @@ app.post("/api/stories/:index/comment", async (req, res) => {
   }
 });
 
-// Admin: Upload a photo for one of the 3 success stories
 app.post(
   "/api/admin/stories/:index/photo",
   requireAdmin,
@@ -330,7 +327,22 @@ app.post("/api/profiles", upload.array("photos", 3), async (req, res) => {
     const accessPin = crypto.randomInt(100000, 999999).toString();
     const kidsSummary = hasKids === "Yes" ? `Yes (${kidsCount || "1+"})` : "No";
 
-    await Member.create({
+    const inboxSummary =
+      `💖 NEW FAITHCONNECT PROFILE\n` +
+      `Member ID: ${memberId}\n` +
+      `Full Name: ${fullName}\n` +
+      `Age: ${age}\n` +
+      `Country & City: ${countryCity}\n` +
+      `Kids: ${kidsSummary}\n` +
+      `HIV Status (Private): ${hivStatus}\n` +
+      `Religion: ${religion}\n` +
+      `Relationship Desired: ${relationshipDesired}\n` +
+      `Preferred Age Range: ${preferredAgeRange}\n` +
+      `Occupation: ${occupation}\n` +
+      `WhatsApp Number: ${whatsappNumber}\n` +
+      `Current Location: ${currentLocation}`;
+
+    const newMember = await Member.create({
       id: memberId,
       accessPin,
       profile: {
@@ -348,29 +360,26 @@ app.post("/api/profiles", upload.array("photos", 3), async (req, res) => {
         currentLocation,
         photos: photoUrls,
       },
+      messages: [
+        { sender: "member", text: inboxSummary },
+        {
+          sender: "admin",
+          text: "Thank you for submitting your profile! Our matchmaking desk has received your details and 3 photos privately. You can chat with us right here anytime.",
+        },
+      ],
     });
-
-    const waText =
-      `💖 *NEW FAITHCONNECT PROFILE* 💖\n` +
-      `*Member ID:* ${memberId}\n` +
-      `*Full Name:* ${fullName}\n` +
-      `*Age:* ${age}\n` +
-      `*Country & City:* ${countryCity}\n` +
-      `*Kids:* ${kidsSummary}\n` +
-      `*Religion:* ${religion}\n` +
-      `*Relationship Desired:* ${relationshipDesired}\n` +
-      `*Preferred Age Range:* ${preferredAgeRange}\n` +
-      `*Occupation:* ${occupation}\n` +
-      `*Current Location:* ${currentLocation}\n\n` +
-      `Hello Admin, I have submitted my 3 photos and completed my profile on FaithConnect. Kindly review and connect me with a suitable match.`;
-
-    const whatsappRedirectUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(waText)}`;
 
     res.json({
       ok: true,
       memberId,
       accessPin,
-      whatsappRedirectUrl,
+      member: {
+        id: newMember.id,
+        status: newMember.status,
+        profile: newMember.profile,
+        messages: newMember.messages,
+        matchSuggestions: newMember.matchSuggestions,
+      },
     });
   } catch (err) {
     console.error("Profile submission error:", err);
@@ -399,7 +408,6 @@ app.post("/api/member/login", async (req, res) => {
   }
 });
 
-// Member sends text message
 app.post("/api/member/message", async (req, res) => {
   try {
     const { memberId, accessPin, text } = req.body;
@@ -419,7 +427,6 @@ app.post("/api/member/message", async (req, res) => {
   }
 });
 
-// Member sends photo in chat
 app.post("/api/member/message-photo", upload.single("photo"), async (req, res) => {
   try {
     const { memberId, accessPin, text } = req.body;
@@ -454,7 +461,6 @@ app.get("/api/admin/members", requireAdmin, async (req, res) => {
   }
 });
 
-// Admin sends photo in chat
 app.post(
   "/api/admin/members/:id/message-photo",
   requireAdmin,
