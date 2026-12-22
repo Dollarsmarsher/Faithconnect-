@@ -172,7 +172,6 @@
       white-space: nowrap;
     }
 
-    /* Messenger-style Chat Modal with Photo Support */
     .chat-modal {
       position: fixed; inset: 0; z-index: 60;
       background: rgba(0,0,0,0.45);
@@ -200,11 +199,9 @@
     }
     .bubble {
       max-width: 78%; padding: 0.55rem 0.85rem; border-radius: 18px;
-      font-size: 0.92rem; line-height: 1.35; word-wrap: break-word;
+      font-size: 0.92rem; line-height: 1.35; word-wrap: break-word; white-space: pre-line;
     }
-    .bubble img {
-      max-width: 100%; border-radius: 12px; display: block; margin-bottom: 0.3rem;
-    }
+    .bubble img { max-width: 100%; border-radius: 12px; display: block; margin-bottom: 0.3rem; }
     .bubble-me { align-self: flex-end; background: var(--messenger); color: #fff; border-bottom-right-radius: 4px; }
     .bubble-them { align-self: flex-start; background: #e4e6eb; color: #050505; border-bottom-left-radius: 4px; }
     .bubble-time { font-size: 0.68rem; opacity: 0.72; margin-top: 0.2rem; display: block; text-align: right; }
@@ -235,7 +232,6 @@
   <button onclick="navigateTo('dashboard')">🏠 Dashboard</button>
   <button onclick="navigateTo('member')">🔑 Member Portal</button>
   <button onclick="navigateTo('contact')">📞 Contact Us</button>
-  <!-- Admin-only menu items (hidden until owner unlocks Admin) -->
   <button id="menuAdminInbox" class="hidden" onclick="navigateTo('admin')">🔔 Admin Inbox</button>
   <button id="menuEditSite" class="hidden" onclick="openSiteEditor()">✏️ Edit Site Content</button>
 </div>
@@ -248,7 +244,6 @@
 
 <div class="container">
 
-  <!-- VIEW 1: DASHBOARD -->
   <div id="view-dashboard">
     <div class="slider-wrap" id="heroSlider">
       <div id="slidesContainer"></div>
@@ -302,7 +297,6 @@
     </div>
   </div>
 
-  <!-- VIEW 2: PROFILE DETAILS FORM -->
   <div id="view-form" class="hidden">
     <button type="button" class="btn-outline" style="margin-bottom:0.85rem;" onclick="navigateTo('dashboard')">
       ← Back to Our Story &amp; Connections
@@ -311,7 +305,7 @@
     <div id="form-card" class="card">
       <h2 style="margin-top:0;">💖 Online Dating Connection Form</h2>
       <p style="color:var(--muted); font-size:0.92rem;">
-        Complete your profile below. Once submitted, your details are saved securely and directed straight to our WhatsApp matchmaking desk.
+        Complete your profile below. Once submitted, your details are saved privately inside your website Chat Inbox.
       </p>
 
       <form id="profileForm">
@@ -384,28 +378,30 @@
         </div>
         <div class="privacy-box">
           💫 <strong>Your Privacy is Our Top Priority.</strong><br />
-          💌 Once we receive your details, our team will review and connect you with a suitable match as soon as possible.
+          💌 Once we receive your details, our team will review and connect you with a suitable match inside your Chat Inbox.
         </div>
         <button type="submit" id="submitBtn" class="btn btn-primary">
-          Submit Profile &amp; Continue to WhatsApp →
+          Submit Profile &amp; Open Chat Inbox →
         </button>
       </form>
     </div>
 
     <div id="success-card" class="card hidden">
-      <h2 style="margin-top:0; color:var(--primary);">✅ Profile Saved! Redirecting to WhatsApp...</h2>
+      <h2 style="margin-top:0; color:var(--primary);">✅ Profile Sent to Your Chat Inbox!</h2>
+      <p>
+        Your details and 3 photos have been delivered privately to our matchmaking desk inside FaithConnect.
+      </p>
       <div class="privacy-box">
-        <strong>Save Your Member Login Details</strong> (to check matches &amp; chat with admin privately):<br />
+        <strong>Save Your Member Login Details</strong> (to return to your chat &amp; matches anytime):<br />
         Member ID: <strong id="savedMemberId"></strong><br />
         Access PIN: <strong id="savedAccessPin"></strong>
       </div>
-      <a id="waDirectLink" href="#" target="_blank" class="btn btn-wa">
-        💬 Open WhatsApp &amp; Send Details Now
-      </a>
+      <button type="button" class="btn btn-messenger" onclick="openMemberPortalAfterSubmit()">
+        💬 Open My Chat Inbox Now
+      </button>
     </div>
   </div>
 
-  <!-- VIEW 3: MEMBER PORTAL -->
   <div id="view-member" class="hidden">
     <div id="member-login-card" class="card">
       <h2 style="margin-top:0;">Member Portal</h2>
@@ -442,7 +438,6 @@
     </div>
   </div>
 
-  <!-- VIEW 4: CONTACT US -->
   <div id="view-contact" class="hidden">
     <div class="card">
       <h2 class="section-title">📞 Contact FaithConnect</h2>
@@ -455,7 +450,6 @@
     </div>
   </div>
 
-  <!-- VIEW 5: ADMIN INBOX (ONLY New User Notifications & Member Management) -->
   <div id="view-admin" class="hidden">
     <div id="admin-login-card" class="card">
       <h2 style="margin-top:0;">🔒 Owner-Only Admin Inbox</h2>
@@ -468,7 +462,6 @@
     <div id="admin-dashboard" class="hidden"></div>
   </div>
 
-  <!-- VIEW 6: ADMIN EDIT SITE CONTENT (Accessed from the ☰ Menu only) -->
   <div id="view-admin-editor" class="hidden">
     <button type="button" class="btn-outline" style="margin-bottom:0.85rem;" onclick="navigateTo('admin')">
       ← Back to Admin Inbox
@@ -477,7 +470,6 @@
   </div>
 </div>
 
-<!-- MESSENGER-STYLE CHAT MODAL WITH PHOTO UPLOAD -->
 <div id="chatModal" class="chat-modal hidden">
   <div class="chat-window">
     <div class="chat-header">
@@ -677,6 +669,11 @@
     document.getElementById("kidsCountGroup").classList.toggle("hidden", val !== "Yes");
   }
 
+  let currentMemberAuth = null;
+  let currentMemberData = null;
+  let chatMode = null;
+  let chatTargetMemberId = null;
+
   document.getElementById("profileForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const files = document.getElementById("photosInput").files;
@@ -687,7 +684,7 @@
 
     const btn = document.getElementById("submitBtn");
     btn.disabled = true;
-    btn.textContent = "Saving Profile...";
+    btn.textContent = "Sending to Chat Inbox...";
 
     const formData = new FormData(e.target);
     try {
@@ -695,24 +692,33 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Submission failed");
 
+      currentMemberAuth = { memberId: data.memberId, accessPin: data.accessPin };
+      currentMemberData = data.member;
+
       document.getElementById("form-card").classList.add("hidden");
       document.getElementById("success-card").classList.remove("hidden");
       document.getElementById("savedMemberId").textContent = data.memberId;
       document.getElementById("savedAccessPin").textContent = data.accessPin;
-      document.getElementById("waDirectLink").href = data.whatsappRedirectUrl;
-      window.location.href = data.whatsappRedirectUrl;
     } catch (err) {
       alert(err.message);
       btn.disabled = false;
-      btn.textContent = "Submit Profile & Continue to WhatsApp →";
+      btn.textContent = "Submit Profile & Open Chat Inbox →";
     }
   });
 
-  // Member Portal & Messenger Chat (with Photos)
-  let currentMemberAuth = null;
-  let currentMemberData = null;
-  let chatMode = null; // "member" | "admin"
-  let chatTargetMemberId = null;
+  function openMemberPortalAfterSubmit() {
+    if (!currentMemberData) return navigateTo("member");
+    navigateTo("member");
+    document.getElementById("member-login-card").classList.add("hidden");
+    document.getElementById("member-dashboard").classList.remove("hidden");
+    document.getElementById("mName").textContent = `${currentMemberData.profile.fullName} (${currentMemberData.id})`;
+    document.getElementById("mStatus").textContent = currentMemberData.status;
+    document.getElementById("mPhotos").innerHTML = (currentMemberData.profile.photos || [])
+      .map((src) => `<div class="photo-item"><img src="${src}" alt="Profile photo" /></div>`)
+      .join("");
+    document.getElementById("mMatches").innerHTML = `<p style="color:var(--muted);">No match suggestions yet.</p>`;
+    openMemberChat();
+  }
 
   async function memberLogin() {
     const memberId = document.getElementById("loginMemberId").value;
@@ -857,7 +863,6 @@
     }
   }
 
-  // Hidden Admin Inbox & Menu-Based Site Content Editor
   let adminPassword = "";
   let allMembers = [];
   let adminSiteContent = {};
