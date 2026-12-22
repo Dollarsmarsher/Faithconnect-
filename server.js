@@ -23,6 +23,12 @@ mongoose
   .then(() => console.log("Connected to MongoDB"))
   .catch((err) => console.error("MongoDB connection error:", err));
 
+const commentSchema = new mongoose.Schema({
+  author: { type: String, default: "Visitor" },
+  text: { type: String, required: true },
+  timestamp: { type: Date, default: Date.now },
+});
+
 const siteContentSchema = new mongoose.Schema({
   key: { type: String, unique: true, default: "main" },
   foundingYear: { type: String, default: "2021" },
@@ -62,6 +68,8 @@ const siteContentSchema = new mongoose.Schema({
         couple: String,
         badge: String,
         story: String,
+        likes: { type: Number, default: 0 },
+        comments: { type: [commentSchema], default: [] },
       },
     ],
     default: [
@@ -70,18 +78,24 @@ const siteContentSchema = new mongoose.Schema({
         badge: "Engaged",
         story:
           "Connected after a 2-week compatibility review. Both prioritized Christian faith and family life, meeting in person three months after their initial WhatsApp introduction.",
+        likes: 12,
+        comments: [],
       },
       {
         couple: "Esther W. (Mombasa) & Michael R. (USA)",
         badge: "Serious Relationship",
         story:
           "Matched based on shared values and age preference. Following guided video calls through our desk, they are planning their formal family introduction.",
+        likes: 9,
+        comments: [],
       },
       {
         couple: "Mercy N. (Nakuru) & Sarah L. (USA)",
         badge: "Connected",
         story:
           "Introduced after mutual profile approval. Both appreciated having a private, moderated first step before exchanging personal contact details.",
+        likes: 7,
+        comments: [],
       },
     ],
   },
@@ -167,9 +181,58 @@ async function getOrCreateSiteContent() {
 app.get("/api/site-content", async (req, res) => {
   try {
     const content = await getOrCreateSiteContent();
-    res.json(content);
+    res.json({
+      foundingYear: content.foundingYear,
+      historyText: content.historyText,
+      heroBgUrl: content.heroBgUrl,
+      slides: content.slides,
+      successStories: content.successStories,
+      adminWhatsapp: ADMIN_WHATSAPP,
+    });
   } catch (err) {
     res.status(500).json({ error: "Failed to load site content." });
+  }
+});
+
+// Like / Unlike a success story
+app.post("/api/stories/:index/like", async (req, res) => {
+  try {
+    const idx = parseInt(req.params.index, 10);
+    const { action } = req.body; // "like" or "unlike"
+    const content = await getOrCreateSiteContent();
+    if (!content.successStories[idx]) {
+      return res.status(404).json({ error: "Story not found." });
+    }
+    const current = content.successStories[idx].likes || 0;
+    content.successStories[idx].likes =
+      action === "unlike" ? Math.max(0, current - 1) : current + 1;
+    await content.save();
+    res.json({ ok: true, likes: content.successStories[idx].likes });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to update like." });
+  }
+});
+
+// Add a comment to a success story
+app.post("/api/stories/:index/comment", async (req, res) => {
+  try {
+    const idx = parseInt(req.params.index, 10);
+    const { author, text } = req.body;
+    if (!text || !text.trim()) {
+      return res.status(400).json({ error: "Comment cannot be empty." });
+    }
+    const content = await getOrCreateSiteContent();
+    if (!content.successStories[idx]) {
+      return res.status(404).json({ error: "Story not found." });
+    }
+    content.successStories[idx].comments.push({
+      author: (author || "Visitor").trim().slice(0, 40),
+      text: text.trim().slice(0, 400),
+    });
+    await content.save();
+    res.json({ ok: true, comments: content.successStories[idx].comments });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to post comment." });
   }
 });
 
@@ -182,7 +245,15 @@ app.post("/api/admin/site-content", requireAdmin, async (req, res) => {
     if (typeof historyText === "string") content.historyText = historyText.trim();
     if (typeof heroBgUrl === "string" && heroBgUrl.trim()) content.heroBgUrl = heroBgUrl.trim();
     if (Array.isArray(slides)) content.slides = slides;
-    if (Array.isArray(successStories)) content.successStories = successStories;
+    if (Array.isArray(successStories)) {
+      content.successStories = successStories.map((s, i) => ({
+        couple: s.couple,
+        badge: s.badge,
+        story: s.story,
+        likes: (content.successStories[i] && content.successStories[i].likes) || 0,
+        comments: (content.successStories[i] && content.successStories[i].comments) || [],
+      }));
+    }
 
     await content.save();
     res.json({ ok: true, content });
@@ -322,6 +393,21 @@ app.get("/api/admin/members", requireAdmin, async (req, res) => {
   }
 });
 
+app.post("/api/admin/members/:id/reset-pin", requireAdmin, async (req, res) => {
+  try {
+    const member = await Member.findOne({ id: req.params.id });
+    if (!member) return res.status(404).json({ error: "Member not found." });
+
+    const newPin = crypto.randomInt(100000, 999999).toString();
+    member.accessPin = newPin;
+    await member.save();
+
+    res.json({ ok: true, memberId: member.id, accessPin: newPin });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to reset PIN." });
+  }
+});
+
 app.post("/api/admin/members/:id/update", requireAdmin, async (req, res) => {
   try {
     const { status, adminNotes, replyText, matchSuggestion } = req.body;
@@ -338,7 +424,7 @@ app.post("/api/admin/members/:id/update", requireAdmin, async (req, res) => {
     }
 
     await member.save();
-    res.json({ ok: true, member });
+    res.json({ ok: true, member, messages: member.messages });
   } catch (err) {
     res.status(500).json({ error: "Failed to update member." });
   }
